@@ -121,5 +121,10 @@ sub("The four Ø8 mm PCB posts taper to Ø14 mm at the panel.","The four Ø8 mm 
 sub('M3 × 8 screws at X19/195','M3 × 8 screws at X19/195')
 sub('id="railCut"', 'id="railCut"')
 sub('style="fill:#fff1c7" x="51" y="64"', 'style="fill:#fff1c7" x="51" y="64"')
+sub("Rev 10 · four-part preview","Rev 10 · four-part enclosure")
+sub('Print files remain at Rev 07.', 'The 3MF files use numbered filament slots. Assign your colors in the slicer.')
+sub("The existing downloads are from Rev 07.","Open the Rev 10 panel 3MF files as multipart objects. Check supports beneath the long edge steps.")
+sub("The artwork is a canvas preview only.","The 3MF includes the color inlays. The STL carries recessed artwork.")
+sub("<details><summary>Previous",'<p><a href="FourPart/Print/02-Back-plate.3mf" download>Back plate · two-color 3MF</a> · <a href="FourPart/Print/02-Back-plate.stl" download>Engraved STL</a></p><p><a href="FourPart/Peeling-Rev10.zip">Full Rev 10 package</a> · <a href="FourPart/Print/Peeling-Rev10.sc">SolidCraft</a> · <a href="FourPart/Print/README.txt">Print notes</a></p><details><summary>Previous')
 (src:=root.parent/'Peeling.html').write_text(s,encoding='utf8')
 
