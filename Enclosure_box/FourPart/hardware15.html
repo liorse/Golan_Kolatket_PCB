@@ -1,0 +1,184 @@
+<section hidden id="fasteners">
+<style>
+#fasteners{--deep:#153742;--sea:#0e6b66;--gold:#ffbf59}
+#fasteners .hwIntro{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+#fasteners h2{margin:0}#fasteners p{margin:6px 0 12px}
+#fasteners .hwGrid{display:grid;grid-template-columns:182px minmax(0,1.45fr) minmax(315px,1fr);gap:12px;align-items:start}
+#hwMenu{display:grid;gap:4px}#hwMenu button{text-align:left;display:flex;align-items:center;gap:9px;padding:10px 9px;font-size:14px}
+#hwMenu b{font:600 13px Consolas,monospace;color:#13736b}#hwMenu .on b{color:#ffca73}
+#fasteners .hwBoard{background:var(--deep);border-radius:12px;color:white;padding:17px 18px 12px}
+#fasteners .hwBoard small{color:#afd7d1}#hwMap{margin:7px auto}
+#hwMap text{font:500 5.7px 'Segoe UI',sans-serif;fill:#d1e0e4}
+#hwMap .pin{cursor:pointer;outline:none}#hwMap .pin:hover circle,#hwMap .pin:focus circle{stroke:white;stroke-width:1.6}
+#hwMap .pin text{font:bold 5px Consolas,monospace;fill:#152f39;pointer-events:none}
+#hwLegend{display:flex;flex-wrap:wrap;gap:7px;border-top:1px solid #45616b;padding-top:11px}
+#hwLegend button{background:transparent;border:1px solid #64808b;color:white;font-size:13px;padding:5px 9px}
+#hwLegend button[aria-pressed=true]{background:#ffbf59;color:#16323d;border-color:#ffbf59}
+#hwInfo{padding:16px 18px}#hwInfo h3{font-size:20px;color:var(--deep);line-height:1.2;margin:6px 0}
+#hwInfo p{font-size:14px}#hwInfo aside{margin:9px 0 0;padding:10px 12px}
+#hwStack{background:#f2f6f5;border-radius:7px;margin:10px 0}
+#hwStack text{font:13px 'Segoe UI',sans-serif;text-anchor:start;fill:#163743}
+#fasteners .hwLower{display:grid;grid-template-columns:1fr 1.35fr;gap:12px;margin-top:14px}
+#fasteners .hwLower h3{margin:0 0 7px}#fasteners ol{padding-left:20px;margin:6px 0;font-size:14px}#fasteners li{margin-bottom:7px}
+#fasteners td,#fasteners th{padding:6px;font-size:13px}#fasteners th{font-size:11px}
+#fasteners .hwNote{font-size:13px;color:#cce2e2;min-height:40px;margin:5px 0 12px}
+#fasteners .hwLower svg text{font:600 11px 'Segoe UI',sans-serif}
+@media(max-width:1080px){#fasteners .hwGrid{grid-template-columns:1.25fr 1fr}#hwMenu{grid-column:1/-1;display:flex;flex-wrap:wrap}#hwMenu button{padding:6px 8px}}
+@media(max-width:740px){#fasteners .hwGrid,#fasteners .hwLower{grid-template-columns:1fr}#hwMenu{display:grid;grid-template-columns:1fr 1fr}#hwMenu button{font-size:13px}#fasteners .hwBoard{padding:12px}}
+</style>
+<div class="hwIntro"><h2>Screws &amp; inserts</h2><small>Rev 15 &nbsp; / &nbsp; 24 heat-set inserts &nbsp; · &nbsp; 36 M3 screws &nbsp; · &nbsp; 10 nuts</small></div>
+<div class="hwGrid">
+<div id="hwMenu" role="group" aria-label="Mounting locations"></div>
+<div class="hwBoard"><small id="hwView"></small>
+<svg id="hwMap" viewBox="0 0 252 212" role="group" aria-label="Mount locations"></svg>
+<p id="hwDims" class="hwNote"></p><div id="hwLegend"></div></div>
+<article id="hwInfo" aria-live="polite"></article>
+</div>
+<div class="hwLower">
+<article><small>Before fitting electronics</small><h3>Seat the brass inserts</h3>
+<svg viewBox="0 0 390 117" role="img" aria-label="Align the insert square to the printed boss, heat it straight in and let it cool flush">
+<defs><pattern id="hwKnurl" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f5b852"/><path d="M0 0L6 6M0 6L6 0" stroke="#ae6d1f" stroke-width=".8"/></pattern></defs>
+<g id="hwInstall"></g></svg>
+<ol><li>Use M3 brass heat-set inserts, 4 mm long. Match the supplier’s recommended pilot to the Ø4.1 mm CAD bore. Measure the print and test on scrap first.</li>
+<li>Support the bare printed part. Use a temperature-controlled insert tip set for your plastic and insert. Press straight in until the rim sits flush.</li>
+<li>Withdraw the tip straight up. Let the plastic cool, then hand-start the screw. Stop if it bottoms out before the parts clamp.</li></ol>
+<p class="sub">M3 is the thread size. The 4 mm dimension is insert length. Measure pan and button screws from under the head.</p></article>
+<article><small>Hardware to lay out</small><h3>One complete enclosure</h3>
+<div class="wide"><table><thead><tr><th>Hardware</th><th>Qty</th><th>Location</th></tr></thead><tbody>
+<tr><td>M3 × 4 mm brass inserts</td><td>24</td><td>12 chassis · 8 hood · 4 front panel</td></tr>
+<tr><td>M3 × 6 pan head</td><td>10</td><td>4 main PCB · 4 UI PCB · 2 supply</td></tr>
+<tr><td>M3 × 8 button head</td><td>8</td><td>4 bridge · 4 hood sides</td></tr>
+<tr><td>M3 × 8 panel screws</td><td>8</td><td>4 front · 4 rear. Check low-profile head clearance.</td></tr>
+<tr><td>M3 through-bolts + nuts</td><td>10 sets</td><td>6 terminal flanges · 4 feet. Measure each stack.</td></tr>
+<tr><td>Washers for M3</td><td>14</td><td>8 insulating for boards · 2 supply · 4 feet</td></tr>
+</tbody></table></div>
+<p class="sub">Counts cover the enclosure hardware in the assembly plan. The TFT mounting kit and the nuts or clips supplied with rear fittings are separate. The fit-check print duplicates the UI posts. Allow four extra inserts if you test them on that print.</p>
+</article></div></section>
+<!-- HW SCRIPT -->
+<script>
+(()=>{
+const el=id=>document.getElementById(id), gold='#ffbf59',mint='#83e6d6',ink='#173b47';
+const rect=(x,y,w,h,c='#305563',r=1.4,line='#87a6af')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" stroke="${line}" stroke-width=".55"/>`;
+const dot=(x,y,r,c=ink,line='#8caeb7')=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${line}" stroke-width=".65" fill="${c}"/>`;
+const txt=(x,y,t)=>`<text x="${x}" y="${y}">${t}</text>`;
+const path=(d,c='#8daab1',w=.7)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const pair=(xs,ys)=>ys.flatMap(y=>xs.map(x=>[x,y]));
+const groups=[
+['Main PCB','Short chassis posts','4 × M3 × 6 pan head','Insulating washer','Main PCB','Short post','From above, fit the board component-side up with USB to the left. Start all four screws before tightening diagonally.','Seat four inserts in the short posts. Check that washers and heads clear exposed copper.','X 58 / 163.5 · Y 62 / 149 mm from the front-left corner. Post tops are 14 mm above the underside.'],
+['Bridge towers','Tall chassis posts','4 × M3 × 8 button head','','3 mm aluminum bar','Tall tower','Press four inserts into the tall tower tops. Attach the supply to the bar first, then lower the bar onto the towers. Drive the four outer screws downward.','The two center holes take the supply screws from below. Keep the left end of the bar 10 mm from its first hole center.','Chassis X 43 / 201 · Y 139 / 162 mm. Tower tops are 51 mm high. Bar X 10 / 168 · Y 8.5 / 31.5 mm.'],
+['Hood sides','Hood to chassis','4 × M3 × 8 button head','','Hood side wall','Chassis tab','Before lowering the hood, press two inserts into each side of the chassis. Seat the hood fully, then drive the screws inward from both sides.','The hood has Ø3.5 mm clearance holes. If the seam stays open, check the fit before tightening.','Both sides · hole centers 24 and 187 mm from the front, 29.5 mm above the chassis underside.'],
+['UI board','Back of front panel','4 × M3 × 6 pan head','Insulating washer','UI board','Front panel post','Fit one insert into each post from the rear. Remove keycaps, seat the UI board over the display and switch openings, then drive screws from the PCB side.','The fit-check print uses these same four posts. Check key travel and glass clearance before final tightening.','UI PCB H1–H4 · X 4 / 146 · Y 4 / 86 mm from the board’s top left. The post ends sit 18.2 mm behind the face.'],
+['Front panel','Front panel to hood','4 × M3 × 8 panel screws','','Front panel','Hood track','Install four inserts in the hood tracks facing the sloping panel. Slide the front up both tracks with the hood off. Drive screws square to the face from outside.','The outer holes only pass the screws. Keep the inserts flush so the panel can slide freely.','Four Ø3.5 mm clearance holes · 176 mm across and 60 mm apart along the slope.'],
+['Rear panel','Rear panel to hood','4 × M3 × 8 panel screws','','Rear panel','Hood rear boss','Install four inserts facing back in the hood. Seat the rear tongue in the base and lower the hood over it. Start screws from the rear at all four corners.','Keep the six smaller flange holes free for the terminal blocks. Do not heat-set the rear plate.','Hole centers 8.2 mm from the enclosure sides · 44 and 93 mm above the chassis underside.'],
+['Power supply','Supply to bridge','2 × M3 × 6 pan head','M3 washer','3 mm aluminum bar','PSU threads','With the supply disconnected and the bridge off the chassis, pass the two screws upward through the bar into the supply’s existing threads.','Check the actual supply drawing and thread depth. Keep penetration within the project limit of 3 mm and any smaller manufacturer limit.','Bar 175 × 40 × 3 mm · X 84.5 / 139.5 · Y 20 mm from front left. All six holes are Ø3.5 mm.'],
+['Rear fittings','Terminal flanges','6 × M3 bolts + nuts','','Terminal flange','Rear panel','Insert each terminal block from outside. Pass two M3 screws through each flange and the panel. Hold the nuts inside while tightening.','Choose length after measuring flange, 3 mm skin and nut. Allow one or two threads beyond the nut and check plug clearance.','Heater pitch 20.32 mm · Limits and Motor 30.48 mm. All six Ø3.2 mm holes sit at 33 mm above the base.'],
+['Feet','Feet to chassis','4 × M3 bolts + nuts','','5 mm leg','4 mm chassis floor','Put the Ø16 mm end against the chassis. Pass the bolt upward through the rubber pad, leg and floor. Fit a washer and nut inside before mounting the electronics.','The printed legs have straight holes. A screw head under a bare TPU leg can touch the desk. Use a recessed rubber pad or provide a head recess before assembly.','Centers 23 mm from each edge · 168 mm square · Ø3.4 mm through-holes. Length includes 9 mm of print, pad under the head, washer, nut and 1–2 threads.'],
+['Display','TFT to UI board','4 mounting positions','','TFT module','UI board','Align H5–H8 and retain the display independently on the UI PCB. Use the module hardware or matching spacers. Verify the header and glass height with the fit-check piece.','The enclosure plan does not specify the TFT thread or spacer length. Measure the actual mounting holes and stack before choosing hardware.','UI PCB H5–H8 · X 36.96 / 113.04 · Y 25.5 / 69.5 mm from board top left.'],
+['Ports','Rear port retention','4 device retainers','','Rear plate','Supplied fittings','Fit the IEC inlet with its snap tabs. Use the supplied nuts on the DC switch and USB adapter, and the locknut on the TC gland.','Check barrel lengths, latch engagement and clearance against the physical panel. These fittings do not use the enclosure’s M3 inserts.','Viewed from behind · TC and USB sit to the right of the three terminal blocks. The DC switch and IEC inlet sit above.']
+];
+let active=0;
+const label=i=>String.fromCharCode(65+i);
+function map(i){
+ let art='',sets=[],view='',transform='',rad=5.8;
+ const pins=(n,points)=>sets.push([n,points]);
+ if([0,1,8].includes(i)){
+  view=i===8?'Chassis underside · front edge below':'Open chassis · top view';
+  transform='translate(37 14) scale(.83)';rad=6.7;
+  art=rect(0,0,214,214,'#274753',6)+rect(3,3,208,208,'#1e404e',4)+rect(14,5,186,3,ink);
+  for(const x of [4,199])for(const y of [17,183])art+=rect(x,y,11,14,'#456473');
+  if(i!==8){
+   art+=rect(54,61,113.5,95,'#28685f',2,'#81b8a8')+txt(111,105,'MAIN PCB')+rect(50,109,10,13,'#94acb6')+txt(39,117,'USB');
+   for(const x of [4,205])for(let k=0;k<15;k++)art+=rect(x,85+6*k,5,3,ink,.5);
+   if(i===0){
+    art+=txt(107,40,'FIT BOARD BEFORE BRIDGE');
+    pins(0,pair([58,163.5],[65,152]));
+   }else{
+    art+=rect(33,43.5,175,40,'#647f8b')+txt(120,54,'ALUMINUM BRIDGE');
+    pins(6,[[117.5,63.5],[172.5,63.5]]);
+   }
+   pins(1,pair([43,201],[52,75]));
+  }else for(const [x,y] of pair([23,191],[23,191]))art+=dot(x,y,10,'#102e39')+dot(x,y,8);
+  pins(8,pair([23,191],[23,191]));art+=txt(107,204,i===8?'UNDERSIDE':'FRONT EDGE');
+ }else if(i===2){
+  view='Hood sides · outside looking in';rad=5.5;
+  for(const [y,flip] of [[10,false],[109,true]]){
+   const p=flip?'translate(233 0) scale(-1 1)':'translate(19 0)';
+   art+=`<g transform="${p}"><path d="M0 ${y+84}V${y+81}L82 ${y}H207Q214 ${y} 214 ${y+7}V${y+84}Z" fill="#496a77" stroke="#9db9c1"/>`;
+   for(let k=0;k<14;k++)art+=rect(45+k*6,y+48,3,18,ink,1);
+   art+='</g>'+txt(126,y+36,flip?'LEFT SIDE':'RIGHT SIDE')+txt(flip?205:43,y+62,'FRONT');
+   pins(2,(flip?[190,27]:[24,187]).map(x=>[19+x,y+77.6]));
+  }
+ }else if([3,4,9].includes(i)){
+  view=i===3?'Front panel · viewed from behind':i===9?'UI board · component side':'Sloped face · outside view';
+  transform='translate(8 40) scale(1.1)';
+  art=rect(5.3,3,203.4,114.3,'#294956',3)+rect(32,15,150,90,i===4?'#244552':'#28685f',1,'#8fbcb1');
+  art+=rect(i===3?78.6:75.4,39.5,60,45,'#112e39',1)+txt(107,64,'DISPLAY');
+  for(const [x,y] of pair([51,167],[47.025,77.975]))art+=rect(x-8.4,y-8.4,16.8,16.8,ink,1);
+  pins(3,pair([36,178],[19,101]));pins(4,pair([19,195],[29,89]));pins(9,pair([68.96,145.04],[40.5,84.5]));
+  art+=txt(107,-6,'TOP EDGE')+txt(107,130,i===3?'POST ENDS FACE YOU':'LOWER EDGE');
+ }else if(i===6){
+  view='Aluminum bridge · top view';transform='translate(12 75) scale(1.3)';rad=4.6;
+  art=rect(0,0,175,40,'#597785')+txt(87.5,-9,'175 mm')+txt(87.5,54,'FRONT EDGE')+txt(47,22,'3 mm BAR');
+  pins(1,pair([10,168],[8.5,31.5]));pins(6,[[84.5,20],[139.5,20]]);
+  art+=txt(87.5,76,'B   ↓   INTO TOWERS      /      G   ↑   INTO SUPPLY');
+ }else{
+  view='Rear plate · viewed from outside';transform='translate(8 43) scale(1.1)';rad=4.7;
+  art=rect(3.3,3.3,207.4,98.7,'#294956',2)+rect(4,97.7,206,4,ink)+rect(149.8,13.8,48.4,34.4,ink)+txt(174,9,'IEC')+dot(133,31,6.1)+txt(133,18,'DC');
+  for(const [x,w,n] of [[36,13.18,'Heater'],[79,23.34,'Limits'],[125,23.34,'Motor']])art+=rect(x-w/2,76,w,12,ink)+txt(x,66,n);
+  art+=dot(156,82,6.5)+txt(156,66,'TC')+dot(183,82,11.1)+txt(183,66,'USB')+txt(107,114,'BOTTOM TONGUE');
+  pins(5,pair([8.2,205.8],[17,66]));pins(7,[25.84,46.16,63.76,94.24,109.76,140.24].map(x=>[x,77]));pins(10,[[133,31],[174,31],[156,82],[183,82]]);
+ }
+ const ids=[...new Set(sets.map(a=>a[0]))];
+ for(const [n,points] of sets)for(const [x,y] of points)art+=`<g class="pin" role="button" tabindex="0" data-hw="${n}" aria-label="${groups[n][0]}">${dot(x,y,rad,n===i?gold:mint,'#102e39')}${txt(x,y+1.7,label(n))}</g>`;
+ el('hwView').textContent=view;el('hwDims').textContent=groups[i][8];
+ el('hwMap').innerHTML=`<g transform="${transform}">${art}</g>`;
+ el('hwLegend').innerHTML=ids.map(n=>`<button data-hw="${n}" aria-pressed="${n===i}">${label(n)} · ${groups[n][0]}</button>`).join('');
+}
+const ribs=(x,y,w,h)=>rect(x,y,w,h,'url(#hwKnurl)',1,'#895723')+rect(x+w*.37,y,w*.26,h,'#fff7e2',0,'#946426');
+el('hwInstall').innerHTML=[0,1,2].map((i)=>{
+ const x=65+i*130,y=[31,48,61][i];
+ return rect(x-38,61,76,31,'#b9d2d0',3)+rect(x-12,61,24,26,'#fff',0)+ribs(x-12,y,24,21)+
+ (i<2?rect(x-6,y-23,12,22,'#617985')+path(`M${x+24} 17v23m-5-6 5 6 5-6`,'#14776e',2):path(`M${x-37} 60h74`,'#14776e',2))+
+ txt(x,109,['1   Align','2   Press square','3   Cool flush'][i]);
+}).join('');
+function stack(i){
+ const g=groups[i],insert=i<6,bolt=i===7||i===8,foot=i===8;
+ const lines=[],lead=(y,title)=>lines.push(path(`M92 ${y}H112`,'#66828a',1)+txt(120,y+4,title));
+ let y=59,art=path('M58 4V215','#96aeb2',.6);
+ function layer(title,color,h=16){
+  art+=rect(21,y,74,h,color,2,'#547780')+rect(52,y,12,h,'#f2f6f5',0,'#547780');lead(y+h/2,title);y+=h+14;
+ }
+ if(i<9){
+  art+=rect(52,17,12,30,'#9db2bb',1,'#405f6b');
+  for(let j=22;j<47;j+=4)art+=path(`M52 ${j}l12 -3`,'#405f6b',1);
+  art+='<path d="M43 18Q43 6 58 6T73 18Z" fill="#547481" stroke="#355463"/>'+rect(54,6,8,5,ink,1);
+  lead(15,i===7||i===8?'M3 through-bolt':g[2].split(' × ').slice(1).join(' × '));
+  art+=path('M12 12v30m-4-5 4 5 4-5','#08766c',2);
+ }
+ if(g[3])layer(g[3],'#c9d5d9',6);
+ if(foot)layer('Recessed rubber pad','#61727c',12);
+ layer(g[4],i===0||i===3||i===9?'#86c7af':'#b3cccf');
+ if(insert){
+  art+=rect(20,y,76,43,'#bfd5d6',3)+rect(45,y,26,35,'#f8fcfb',0)+ribs(45,y,26,23);
+  lead(y+10,'M3 × 4 brass insert');lead(y+34,g[5]);y+=55;
+ }else{
+  layer(g[5],i===9?'#86c7af':'#b3cccf',20);
+  if(foot)layer('M3 washer','#c9d5d9',6);
+  if(bolt){art+=rect(39,y,38,14,'#78929d')+rect(52,y,12,14,'#f2f6f5',0);lead(y+7,'M3 nut inside');y+=26}
+ }
+ return `<svg id="hwStack" viewBox="0 0 300 ${y}" role="img" aria-label="Assembly order from the screw head inward">${art+lines.join('')}</svg>`;
+}
+function show(i){
+ active=i;map(i);
+ const g=groups[i];
+ const direction=['Down from above','Down from above','Inward from each side','From behind the panel','From the sloped face','From the rear','Up from below','From the rear','Up from below'];
+ el('hwInfo').innerHTML=`<small>${label(i)} &nbsp; / &nbsp; ${i<6?'4 brass inserts':i===6?'Factory threads':i===7||i===8?'Through-bolts':'Separate fittings'}</small><h3>${g[1]}</h3><strong>${g[2]}</strong>${i<9?'<p class="sub">Screw direction · '+direction[i]+'</p>'+stack(i):''}<p>${g[6]}</p><aside>${g[7]}</aside>`;
+ el('hwMenu').querySelectorAll('button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',String(k===i))});
+}
+el('hwMenu').innerHTML=groups.map((g,i)=>`<button data-hw="${i}"><b>${label(i)}</b>${g[0]}</button>`).join('');
+el('fasteners').addEventListener('click',e=>{const pin=e.target.closest('[data-hw]');if(pin)show(+pin.dataset.hw)});
+el('hwMap').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.hasAttribute('data-hw')){e.preventDefault();show(+e.target.dataset.hw);el('hwMenu').children[active].focus({preventScroll:true})}});
+function openHardware(){if(location.hash==='#fasteners')document.querySelectorAll('nav button')[3].click()}
+window.addEventListener('hashchange',openHardware);show(0);openHardware();
+})();
+</script>

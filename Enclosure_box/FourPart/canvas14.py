@@ -33,5 +33,22 @@ edit('21 × 21 keys with R1.5 corners at PCB x 19/135, y 32/63. Antonio Bold tit
 i=s.index('TFT opening 64')
 j=s.index('</aside>',i)
 s=s[:i]+'''A 71 × 52 rear pocket clears the 69 × 50 glass. The 60 × 45 window sits 2.1 mm left of the glass center. Frame widths are 2.4 left, 6.6 right and 2.5 top and bottom.</p><aside>Print the fit check first. The estimated glass center is 107.5 from the left and 62 from the top of the full sloping face. The PCB posts reach 18.2 behind the face. Check all pixel edges, the 0.4 mm gap under the lip, and full travel on all four switches before printing the panel.''' +s[j:]
-(root.parent/'Peeling.html').write_text(s,encoding='utf8')
+import subprocess,sys
+subprocess.run([sys.executable,str(root/'drawing14.py')],check=True)
+drawing=base64.b64encode((out/'Fit-check.svg').read_bytes()).decode()
+edit("'3D assembly','Front & section'", "'3D assembly','Fit check','Front & section'")
+insert=s.index('<section hidden>')
+s=s[:insert]+'''<section hidden id="fit-check"><div class="row" style="margin-bottom:12px"><small>Rev 14 / Fit-check prototype</small><button id="fitZoom">Zoom in</button><a href="FourPart/Rev14/Fit-check.svg" download>Download SVG</a><a href="FourPart/Rev14/Fit-check.stl" download>Prototype STL</a><button onclick="window.print()">Print A4</button></div><div id="fitSheet" style="overflow:auto"><img alt="Dimensioned front view of the 158 × 103 mm fit check, switch and display positions, and mounting post section" src="data:image/svg+xml;base64,'''+drawing+'''"></div><p>Print on A4 landscape at 100% with no margins or headers. Check the 50 mm line before using the drawing as a template.</p></section>'''+s[insert:]
+edit('</style><main>', '''@media print{@page{size:A4 landscape;margin:0}body:has(#fit-check:not([hidden])) main{padding:0;margin:0;max-width:none}body:has(#fit-check:not([hidden])) main>*:not(#fit-check),#fit-check>*:not(#fitSheet){display:none!important}#fitSheet{overflow:visible!important}#fitSheet img{width:297mm!important;height:210mm!important}}</style><main>''')
+edit("$('nav button').className='on';", """$('nav button').className='on';
+const fitTab=all('nav button')[1];
+function openFit(){if(location.hash==='#fit-check'){fitTab.click();window.scrollTo(0,0)}}
+window.addEventListener('hashchange',openFit);openFit();
+$('#fitZoom').onclick=function(){const pic=$('#fitSheet img');let zoom=this.textContent==='Zoom in';pic.style.width=zoom?'max(165%,1200px)':'100%';this.textContent=zoom?'Fit sheet':'Zoom in'};
+""")
+edit('Fit check STL</a>', 'Fit check STL</a> · <a href="#fit-check" onclick="fitTab.click()">Measurement drawing</a>')
 
+edit('>SolidCraft</a>','>SolidCraft</a> · <a href="FourPart/Rev14/Instrument.pdf" target="_blank">Technical drawing · 2 sheets</a> · <a href="FourPart/Rev14/Instrument.sc" download>Editable drawing</a>')
+from manual14 import install
+s=install(s)
+(root.parent/'Peeling.html').write_text(s,encoding='utf8')
