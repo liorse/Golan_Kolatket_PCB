@@ -1,0 +1,656 @@
+<title>2D Exfoliator Enclosure</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: drawing-sheet page. Title block, live 3D model, then dimensioned views and schedules, like an engineering drawing set. */
+:root{
+  --paper:#f3f5f3; --sheet:#ffffff; --ink:#18242a; --ink-2:#4a5a60; --rule:#cdd6d4; --grid:#e6ecea;
+  --accent:#0f6b4f; --accent-ink:#ffffff; --dim:#b4471f; --warn-bg:#fff4e0; --warn-ink:#7a4a00;
+  --p-base:#5b6b75; --p-hood:#c9d1d4; --p-bezel:#2b3236; --p-rear:#46545c; --p-deck:#8a7a5c; --p-pcb:#1f7a52; --p-psu:#b9c0c4; --p-term:#3faa6b;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0f1416; --sheet:#151c1f; --ink:#e3eae8; --ink-2:#9fb0b3; --rule:#2b373b; --grid:#1d2629;
+  --accent:#3ccf98; --accent-ink:#06261b; --dim:#ff8a5c; --warn-bg:#2d2412; --warn-ink:#f3c77a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1416; --sheet:#151c1f; --ink:#e3eae8; --ink-2:#9fb0b3; --rule:#2b373b; --grid:#1d2629;
+  --accent:#3ccf98; --accent-ink:#06261b; --dim:#ff8a5c; --warn-bg:#2d2412; --warn-ink:#f3c77a; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:700}
+h2{font-size:22px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+h2 .no{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:72ch}
+.mono,code{font-family:var(--f-mono);font-size:.9em}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+section{display:flex;flex-direction:column;gap:14px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px}
+/* title block */
+.titleblock{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.tb-cells{display:grid;grid-template-columns:repeat(4,minmax(0,auto));border:1px solid var(--ink);font-size:12px}
+.tb-cells div{padding:6px 10px;border-right:1px solid var(--ink);display:flex;flex-direction:column;gap:2px;min-width:0}
+.tb-cells div:last-child{border-right:0}
+.tb-cells b{font-family:var(--f-mono);font-weight:500;font-size:13px}
+.tb-cells span{color:var(--ink-2);text-transform:uppercase;letter-spacing:.08em;font-size:10px}
+.lede{font-size:16.5px;color:var(--ink-2)}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.specs div{background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.specs b{font-family:var(--f-mono);font-size:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.specs span{font-size:12px;color:var(--ink-2)}
+/* viewer */
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
+#v3d{position:relative;min-height:520px;background:linear-gradient(var(--sheet),var(--paper));border-right:1px solid var(--rule);overflow:hidden}
+#v3d canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+#v3d .hint{position:absolute;left:12px;bottom:10px;font-size:12px;color:var(--ink-2);font-family:var(--f-mono);pointer-events:none}
+.panel{padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label{font-size:13px;font-weight:600;display:flex;justify-content:space-between}
+.ctl output{font-family:var(--f-mono);font-weight:400;color:var(--ink-2)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:13px;padding:6px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{font:inherit;font-size:12.5px;padding:5px 9px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.presets button:hover,.seg button:hover{outline:1px solid var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.legend button{display:flex;align-items:center;gap:8px;font:inherit;font-size:13px;text-align:left;background:none;border:0;color:var(--ink);padding:3px 4px;border-radius:3px;cursor:pointer}
+.legend button:hover,.legend button[aria-pressed=true]{background:var(--grid)}
+.sw{width:12px;height:12px;border-radius:2px;flex:none;border:1px solid rgba(0,0,0,.25)}
+/* drawings */
+.draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.draw{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.draw .cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.draw .cap span{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2)}
+.svgbox{overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:440px}
+svg .o{fill:none;stroke:var(--ink);stroke-width:1.1}
+svg .o2{fill:none;stroke:var(--ink-2);stroke-width:.7}
+svg .hid{fill:none;stroke:var(--ink-2);stroke-width:.6;stroke-dasharray:3 2}
+svg .cl{fill:none;stroke:var(--ink-2);stroke-width:.5;stroke-dasharray:8 2 2 2}
+svg .fill-wall{fill:var(--grid);stroke:var(--ink);stroke-width:1}
+svg .fill-pcb{fill:var(--p-pcb);stroke:var(--ink);stroke-width:.6;opacity:.85}
+svg .fill-psu{fill:var(--p-psu);stroke:var(--ink);stroke-width:.6}
+svg .fill-term{fill:var(--p-term);stroke:var(--ink);stroke-width:.5}
+svg .fill-key{fill:var(--p-bezel);stroke:var(--ink);stroke-width:.5}
+svg .fill-dark{fill:#22282b;stroke:var(--ink);stroke-width:.5}
+svg .fill-cut{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+svg .dl{stroke:var(--dim);stroke-width:.6;fill:none}
+svg .dt{fill:var(--dim);font-family:var(--f-mono);font-size:4.6px}
+svg .lbl{fill:var(--ink);font-family:var(--f-body);font-size:5px}
+svg .lbl2{fill:var(--ink-2);font-family:var(--f-mono);font-size:3.8px}
+svg .engr{fill:var(--ink-2);font-family:var(--f-head);font-size:4.2px;font-weight:600;letter-spacing:.04em}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);font-weight:500;background:var(--paper);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:1px 6px;border-radius:3px;border:1px solid var(--rule);white-space:nowrap}
+.tag.v{border-color:var(--accent);color:var(--accent)}
+.tag.m{background:var(--warn-bg);color:var(--warn-ink);border-color:transparent}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;max-width:75ch}
+.note{background:var(--warn-bg);color:var(--warn-ink);padding:12px 14px;border-radius:4px;font-size:14px}
+.note b{font-weight:600}
+@media (max-width:900px){.viewer{grid-template-columns:1fr}#v3d{min-height:380px;border-right:0;border-bottom:1px solid var(--rule)}.draw-grid,.two{grid-template-columns:1fr}.titleblock{grid-template-columns:1fr}}
+@media (max-width:520px){.tb-cells{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-cells div:nth-child(2){border-right:0}.tb-cells div:nth-child(-n+2){border-bottom:1px solid var(--ink)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="titleblock">
+  <div style="display:flex;flex-direction:column;gap:10px;min-width:0">
+    <div class="eyebrow">Physics Core Facilities · Lab Automation Unit</div>
+    <h1>2D Exfoliator Enclosure</h1>
+    <p class="lede">A 3D-printed desktop console for the 2D exfoliator. The display and keys sit on a 35° sloped front with no visible screws. The power supply sits on a hinged shelf above the main board. Taking off the hood and flipping the shelf open gives access to every connector and button.</p>
+  </div>
+  <div class="tb-cells" aria-label="Drawing title block">
+    <div><span>Rev</span><b>A · draft</b></div>
+    <div><span>Date</span><b>2026-12-20</b></div>
+    <div><span>Units</span><b>mm</b></div>
+    <div><span>Sheets</span><b>1 of 1</b></div>
+  </div>
+</header>
+
+<div class="specs" aria-label="Key figures">
+  <div><b>196 × 217 × 84</b><span>Outer W × D × H, mm</span></div>
+  <div><b>35°</b><span>Front panel slope from horizontal</span></div>
+  <div><b>5 printed parts</b><span>Base, hood, bezel, rear panel, PSU shelf</span></div>
+  <div><b>217 mm</b><span>Largest part; needs a 220 × 220 bed (no brim) or larger</span></div>
+  <div><b>PETG / ASA</b><span>Heat-resistant; not PLA (PSU inside)</span></div>
+</div>
+
+<section>
+  <h2><span class="no">01</span>Assembly model</h2>
+  <div class="sheet viewer">
+    <div id="v3d" role="img" aria-label="Interactive 3D model of the enclosure and its contents"><div class="hint">drag to orbit · scroll to zoom · right-drag to pan</div></div>
+    <div class="panel">
+      <div class="presets" role="group" aria-label="Views">
+        <button type="button" data-view="iso">Front ¾</button>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="rear">Rear</button>
+        <button type="button" data-view="top">Top</button>
+      </div>
+      <div class="ctl">
+        <label for="explode">Explode <output id="explodeOut">0%</output></label>
+        <input id="explode" type="range" min="0" max="100" value="0">
+      </div>
+      <div class="ctl">
+        <label for="deck">PSU shelf open <output id="deckOut">0°</output></label>
+        <input id="deck" type="range" min="0" max="100" value="0">
+      </div>
+      <div class="ctl">
+        <label id="hoodLbl">Hood and bezel</label>
+        <div class="seg" role="group" aria-labelledby="hoodLbl" id="hoodSeg">
+          <button type="button" data-hood="solid" aria-pressed="true">Solid</button>
+          <button type="button" data-hood="ghost" aria-pressed="false">See-through</button>
+          <button type="button" data-hood="off" aria-pressed="false">Removed</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>Parts <output>click to highlight</output></label>
+        <div class="legend" id="legend"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">02</span>Dimensioned views</h2>
+  <p>All internal positions come from the KiCad layouts: main board 113.5 × 95 mm, front panel 150 × 90 mm, both with M3 holes 4 mm from each corner. Cutouts for purchased parts come from the manufacturers' drawings. Items marked <span class="tag m">measure</span> depend on stack heights that you should check with calipers on the real assembly before printing.</p>
+  <div class="draw-grid">
+    <div class="sheet draw"><div class="cap"><h3>A · Side section on centre line</h3><span>scale ≈ 1:2</span></div><div class="svgbox" id="svgSide"></div></div>
+    <div class="sheet draw"><div class="cap"><h3>B · Bezel, face view (true shape)</h3><span>looking at the slope</span></div><div class="svgbox" id="svgBezel"></div></div>
+    <div class="sheet draw"><div class="cap"><h3>C · Rear panel, seen from behind</h3><span>outside face</span></div><div class="svgbox" id="svgRear"></div><p class="mono" id="rearList" style="font-size:11.5px;color:var(--ink-2)"></p></div>
+    <div class="sheet draw"><div class="cap"><h3>D · Base, top view (hood off)</h3><span>PSU shelf hatched</span></div><div class="svgbox" id="svgTop"></div></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">03</span>Printed parts</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th>Part</th><th>Envelope, mm</th><th>Print orientation</th><th>Features</th></tr></thead>
+    <tbody id="printTbl"></tbody>
+  </table></div>
+  <p class="mono" style="font-size:13px;color:var(--ink-2)">Suggested settings: PETG or ASA, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 25% gyroid infill. Bosses for heat-set inserts get 100% fill automatically with 4 walls. Only the hood needs supports, and only under the slope-opening flange.</p>
+</section>
+
+<section>
+  <h2><span class="no">04</span>Purchased parts and where they go</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Mouser no.</th><th>Part</th><th>Location</th><th>Panel cutout</th><th>Qty / box</th></tr></thead>
+    <tbody id="bomTbl"></tbody>
+  </table></div>
+  <h3 style="margin-top:6px">Fasteners to add (not on the quote)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Used for</th><th>Qty / box</th></tr></thead>
+    <tbody id="fastTbl"></tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="no">05</span>Internal wiring</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>From</th><th>To</th><th>Wire</th><th>Notes</th></tr></thead>
+    <tbody id="wireTbl"></tbody>
+  </table></div>
+  <div class="note"><b>Mains side.</b> The toggle switch is on the 24 V DC line, so the PSU stays live whenever the IEC cord is plugged in. Unplug the cord before opening the box. The inlet holds two 5 × 20 mm fuses, one each for L and N; use T2 A slow-blow. Connect PE from the inlet to the PSU earth terminal, keep mains wires on the left side and 24 V wires on the right, and cover every mains lug with heat-shrink.</div>
+</section>
+
+<section class="two">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2><span class="no">06</span>Opening the box</h2>
+    <ol class="steps">
+      <li>Unplug the IEC power cord.</li>
+      <li>Turn the box over and remove the 4 M3 screws next to the rubber feet.</li>
+      <li>Lift the hood straight up. The bezel and front panel come with it. Lay it in front of the box; the two 300 mm link cables reach.</li>
+      <li>Loosen the knurled thumbscrew at the rear-left corner of the PSU shelf and flip the shelf open to the right like a book page. It rests against its stop at about 100°.</li>
+      <li>The main board is now fully exposed: all six plugs, RESET, BOOT and the Micro-USB.</li>
+    </ol>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <h2><span class="no">07</span>First assembly</h2>
+    <ol class="steps">
+      <li>Press heat-set inserts into all bosses (soldering iron at about 220 °C for PETG).</li>
+      <li>Fit the rear-panel parts. Wire the inlet to the PSU and the feed-throughs to their board plugs before closing.</li>
+      <li>Screw the main board onto its 4 bosses (M3 × 6) and the PSU onto the shelf (M3 × 6 from below).</li>
+      <li>Fit the shelf on its hinge pins, then slide the rear panel into the base slot and screw it in from below.</li>
+      <li>Screw the front panel PCB onto the 4 bosses on the back of the bezel (M3 × 8 from behind), then screw the bezel to the hood flanges from inside.</li>
+      <li>Plug in the link cables, lower the hood and fit the 4 bottom screws.</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">08</span>Check before printing</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Item</th><th>Value used</th><th>How to check</th></tr></thead>
+    <tbody id="checkTbl"></tbody>
+  </table></div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* ================= geometry (mm) — one source for 3D, drawings and tables ================= */
+const G = {
+  W:196, D:217, H:84, T:3, h0:22, A:35,             // outer box, wall, front lip height, slope angle
+  // front panel stack (heights above front-panel PCB front face)
+  pcbW:150, pcbH:90, pcbT:1.6, pcbS0:5,             // PCB bottom edge at s = 5 on the slope (keeps link plugs 5 mm clear of the PSU)
+  hDisp:17, hKeyTop:30, hKeySkirt:22.5,             // display glass top, keycap top, keycap skirt bottom
+  gap:0.5,                                           // glass to bezel inner face
+  keyHole:20, win:{w:60,h:45},
+  // main board
+  mbW:113.5, mbH:95, mbX:38, mbYrear:174, mbStand:6,
+  // PSU (Mean Well LRS-75-24, case 240A: 99 x 97 x 30, terminals on a 97 mm end)
+  psu:{L:99, W:97, H:30},
+  deck:{x0:88, x1:193, y0:111, y1:214, z:36, t:3},
+};
+G.pillars = [115, 184];                    // hinge pillar centres (y), clear of the heater feed-through
+G.rad = G.A*Math.PI/180; G.sin=Math.sin(G.rad); G.cos=Math.cos(G.rad);
+G.Ls = (G.H - G.h0)/G.sin;                 // slope length (outer)
+G.run = G.Ls*G.cos;
+G.pcbDepth = G.T + G.gap + G.hDisp;        // bezel outer face -> PCB front face
+G.bossH = G.gap + G.hDisp;                 // bezel inner face -> PCB front face
+G.pcbX0 = (G.W - G.pcbW)/2;                // PCB left edge in box x
+G.pcbS1 = G.pcbS0 + G.pcbH;
+// slope point: s along slope from the lip, d depth inward from outer face -> [y, z]
+const SP = (s,d=0)=>[s*G.cos + d*G.sin, G.h0 + s*G.sin - d*G.cos];
+// front panel features (KiCad coords, origin top-left, y down) -> bezel (x, s)
+const pcb2bz = (px,py)=>[G.pcbX0+px, G.pcbS1-py];
+const KEYS = [
+  {n:"A", t:"START / STOP", px:19, py:32.03},
+  {n:"B", t:"SET / HOME",   px:19, py:62.98},
+  {n:"X", t:"+ / CAL",      px:135, py:32.03},
+  {n:"Y", t:"−",            px:135, py:62.98}];
+const DISP = {px:32, py:22.5, w:86, h:50};          // MSP2807 module outline
+const FPH = [[4,4],[146,4],[4,86],[146,86]];        // front-panel mounting holes
+const MBH = [[4,4],[109.5,4],[4,91],[109.5,91]];    // main-board mounting holes
+const mb2box = (bx,by)=>[G.mbX+bx, G.mbYrear-by];
+// main board terminals (KiCad bboxes, board coords)
+const MBT = [
+  {r:"J1",n:"24V IN",x0:8.1,x1:21.3,y0:0,y1:13.5,dir:"-y"},
+  {r:"J2",n:"MOTOR",x0:32.5,x1:55.9,y0:0,y1:13.5,dir:"-y"},
+  {r:"J3",n:"LIMIT",x0:56.9,x1:80.3,y0:0,y1:13.5,dir:"-y"},
+  {r:"J6",n:"HEATER",x0:83.9,x1:97.1,y0:0,y1:13.5,dir:"-y"},
+  {r:"J4",n:"LINK A",x0:21.6,x1:55.1,y0:81.7,y1:95.2,dir:"+y"},
+  {r:"J5",n:"LINK B",x0:55.7,x1:89.2,y0:81.7,y1:95.2,dir:"+y"},
+  {r:"J7",n:"TC",x0:100.2,x1:113.7,y0:65.9,y1:79.1,dir:"+x"}];
+// rear-panel parts: x = box x of centre, z = height of centre. cut: rect w×h or circle d.
+// Values marked src:'ds' come from manufacturer drawings; 'est' = to confirm.
+const REAR = [
+  // Bulgin BZV03: cutout 48.4 x 34.4 min, bezel 50.8 x 36.1, 39 deep, panel exactly 1.0/1.5/2.0/3.0
+  {id:"iec", name:"IEC C14 inlet, twin fuse (Bulgin BZV03)", x:31, z:60, cut:{w:48.4,h:34.4,r:0.5}, bezel:[50.8,36.1], depth:39, col:0x1d2226},
+  // Littelfuse 5520: 15/32-32 bushing, hole 11.9; body size not published (35 deep assumed)
+  {id:"sw",  name:"Toggle switch 24 V (Littelfuse 5520)", x:72, z:60, cut:{d:12.0}, depth:35, col:0x9aa3a8},
+  // Adafruit 4259: flange 28, hole 22 (est.), 41 long incl. USB-A end
+  {id:"usb", name:"USB-C panel jack (Adafruit 4259)", x:20, z:20, cut:{d:22}, flangeD:28, depth:41, col:0x111111},
+  // Hammond 1427NCGPG7LB: hole 13, 15 thread
+  {id:"pg7", name:"Thermocouple gland PG7 (Hammond)", x:47, z:20, cut:{d:13}, depth:15, col:0x15191b},
+  // Phoenix DFK-MSTB: cutout b x 12, flange (a+25.4) x 17.5, holes 3.2 at b+7.14, 5 above cutout centre, ~24.5 behind panel
+  {id:"ftm", name:"Motor feed-through 4-pos (Phoenix 0707264)", x:82, z:20, cut:{w:23.34,h:12}, flange:40.64, holes:30.48, depth:24.5, col:0x3faa6b},
+  {id:"ftl", name:"Limit-switch feed-through 4-pos (0707264)", x:126, z:20, cut:{w:23.34,h:12}, flange:40.64, holes:30.48, depth:24.5, col:0x3faa6b},
+  {id:"fth", name:"Heater feed-through 2-pos (0707248)", x:168, z:20, cut:{w:13.18,h:12}, flange:30.48, holes:20.32, depth:24.5, col:0x3faa6b},
+];
+
+/* ================= tables ================= */
+const PRINT = [
+  ["P1","Base","196 × 217 × 22","Floor down, no supports","3 mm floor with vent slots under the board; front lip and low side walls 22 mm high; 4 main-board bosses Ø7 × 6 mm with M3 inserts; 2 hinge pillars for the PSU shelf (right side, y = 115 and 184); slot for the rear panel; 4 counterbored holes for the hood screws; recesses for 4 rubber feet."],
+  ["P2","Hood","196 × 217 × 62","Roof down; supports only under the slope flange","Side walls and roof in one piece; open slope with a 4 mm inner flange that holds the bezel; side vent slots level with the PSU; 4 M3 inserts in the bottom edge of the side walls."],
+  ["P3","Front bezel","190 × 108 × 21","Face down on a textured PEI sheet","3 mm sloped face; display window 60 × 45 mm with a 45° outside chamfer; 4 key holes 20 × 20 mm, R1; engraved key labels 0.6 mm deep; 4 PCB bosses Ø7 × 17.5 mm with M3 inserts on the back; 4 edge lugs with M3 inserts that screw to the hood flange from inside."],
+  ["P4","Rear panel","190 × 81 × 3","Flat, outside face down, 100% infill around the inlet","All rear cutouts (drawing C). Keep the wall exactly 3.0 mm at the IEC cutout; the Polysnap latches only fit 1.0, 1.5, 2.0 or 3.0 mm. Inside rib at z = 33–36 mm carries the rear edge of the PSU shelf; 3 M3 inserts in the bottom edge."],
+  ["P5","PSU shelf","105 × 103 × 11","Flat, ribs up","3 mm tray with 8 mm stiffening ribs; 2 hinge knuckles on the right edge (M3 × 20 pins); 2 M3 clearance holes 55 mm apart for the PSU bottom holes (first hole 20.5 mm from the terminal end, 45.5 mm from one long edge); thumbscrew hole at the rear-left corner; stop lug that holds it open at about 100°."],
+];
+const BOM = [
+  ["167-BZV03/Z0000/04","Polysnap IEC C14 inlet, twin 5×20 fuse holders (L and N), no switch, 10 A 250 VAC","Rear panel, upper left (seen from the front)","48.4 × 34.4 (snap-in, 3.0 mm wall)","1"],
+  ["576-5520","Heavy-duty toggle, SPST on-off, 15 A at 24 V DC","Rear panel, right of the inlet","Ø12.0 (15/32-32 bushing, 11.9 min)","1"],
+  ["485-4259","USB-C jack outside / USB-A jack inside, round panel mount","Rear panel, lower left","Ø22 (flange Ø28)","1"],
+  ["490-CBL-UA-MUB-05BP","USB-A to Micro-B cable, 500 mm","Panel jack to main board J8 (coil the excess)","—","1"],
+  ["651-0707264","DFK-MSTB 2,5/4-G-5,08 feed-through header","Rear panel: motor and limit switches","23.34 × 12.0 + 2 × Ø3.2 at 30.48","2"],
+  ["651-0707248","DFK-MSTB 2,5/2-G-5,08 feed-through header","Rear panel: heater","13.18 × 12.0 + 2 × Ø3.2 at 20.32","1"],
+  ["651-1757035 / 1757019","MSTB plugs 4-pos / 2-pos","Both sides of each feed-through, and J1–J7 on the main board","—","6 / 4"],
+  ["546-1427NCGPG7LB","Cable gland PG7, cable 3–6.5 mm","Rear panel: thermocouple wire, unbroken to J7","Ø13","1"],
+  ["651-1757051","MSTB plug 6-pos","Link cables, both ends","—","4"],
+  ["474-BOB-13773 + COM-13834 + PRT-15305/06/07","Cherry MX breakouts, MX Blue switches, R2 keycaps 18 × 18","Front panel; keycaps stand about 9.5 mm proud of the bezel","20 × 20 holes","4"],
+  ["650-44A0111-16-x","16 AWG Spec 44 wire, 600 V (black, red, white, green/yellow)","Mains and 24 V wiring","—","about 1.5 m"],
+  ["Mean Well LRS-75-24","24 V 3.2 A PSU, 99 × 97 × 30","PSU shelf above the main board, terminals toward the hinge","—","1"],
+];
+const FAST = [
+  ["M3 heat-set insert (M3 × 5.7, OD 4.6)","main board 4, bezel PCB 4, bezel lugs 4, hood bottom 4, rear panel 3, thumbscrew 1","20"],
+  ["M3 × 6 pan head","main board 4","4"],
+  ["M3 × 5 pan head","PSU to shelf, from below (the PSU allows at most 3 mm of thread inside)","2"],
+  ["M3 × 8 pan head","front panel PCB to bezel 4, bezel to hood 4, rear panel 3","11"],
+  ["M3 × 30 pan head","hood to base, from below","4"],
+  ["M3 × 20 + nyloc nut","shelf hinge pins","2"],
+  ["M3 × 10 knurled thumbscrew","shelf latch","1"],
+  ["M3 × 10 + nut (Phoenix DFK-MSTB-SS set, or into M3 inserts)","feed-through flanges","6"],
+  ["T2 A slow-blow fuse, 5 × 20 mm","IEC inlet, L and N","2"],
+  ["Rubber feet Ø12 × 4 (adhesive)","underside","4"],
+];
+const WIRE = [
+  ["IEC inlet L (after fuse)","PSU L","16 AWG black","Mains. Heat-shrink both ends."],
+  ["IEC inlet N","PSU N","16 AWG white","Mains."],
+  ["IEC inlet PE","PSU ⏚","16 AWG green/yellow","Mandatory earth."],
+  ["PSU +V","Toggle switch, lug 1","16 AWG red","24 V. Leave a service loop for the shelf hinge."],
+  ["Toggle switch, lug 2","Main board J1 +24V","16 AWG red","MSTB 2-pos plug."],
+  ["PSU −V","Main board J1 GND","16 AWG black","Label it 0 V to keep it apart from mains black."],
+  ["Motor feed-through","Main board J2 (A1 A2 B1 B2)","4 × 22–18 AWG","Keep pin order the same on both sides."],
+  ["Limit feed-through","Main board J3 (GND LIM_Y GND LIM_X)","4 × 22 AWG",""],
+  ["Heater feed-through","Main board J6 (HEAT, 24V)","2 × 18 AWG","1 A at 24 V."],
+  ["Thermocouple (through PG7)","Main board J7 (TC+ TC−)","original TC wire","Do not splice through a terminal; that would add a junction error."],
+  ["USB-C panel jack (USB-A side)","Main board J8 Micro-USB","USB cable 500 mm","Coil the excess in the left gutter. The adapter probably has no CC resistors, so use a USB-A-to-C cable from the PC; a C-to-C cable may not connect."],
+  ["Main board J4 LINK_A / J5 LINK_B","Front panel J1 / J2","2 × 6-wire, 300 mm","The 300 mm length lets the hood come off without unplugging."],
+];
+const CHECK = [
+  ["Display glass height above front-panel PCB","17 mm","Caliper from the PCB to the glass with the module seated. It sets the bezel boss height (17.5 mm)."],
+  ["Keycap top / skirt above the PCB","30 / 22.5 mm","Caliper on a fitted key. The skirt must stay above the bezel face (20.5 mm)."],
+  ["Display active-area position","window centred on the module","Hold the printed bezel test coupon (window only, 1 mm thick) over the display."],
+  ["Rear-panel cutouts","drawing C","Print the rear panel first (about 1 h) and test-fit each part. The USB jack hole (Ø22) is an estimate."],
+  ["Toggle switch body behind the panel","30 × 30 × 35 assumed","Not published by Littelfuse. Measure it; it must clear the PSU shelf edge at x = 88."],
+  ["PSU side-hole side and bottom-hole edge","per Mean Well drawing","Check which long side carries the holes before drilling the shelf."],
+  ["Link-cable reach","300 mm","Route the cable before crimping."],
+];
+
+/* ================= table rendering ================= */
+const esc = s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const fillTbl=(id,rows,numCols=[])=>{document.getElementById(id).innerHTML=rows.map(r=>"<tr>"+r.map((c,i)=>`<td${numCols.includes(i)?' class="num"':''}>${esc(c)}</td>`).join("")+"</tr>").join("")};
+fillTbl("printTbl",PRINT,[0,2]); fillTbl("bomTbl",BOM,[0,4]); fillTbl("fastTbl",FAST,[2]); fillTbl("wireTbl",WIRE); fillTbl("checkTbl",CHECK,[1]);
+
+/* ================= SVG helpers ================= */
+const NS="http://www.w3.org/2000/svg";
+function svg(id,vb){const s=document.createElementNS(NS,"svg");s.setAttribute("viewBox",vb.join(" "));s.setAttribute("role","img");document.getElementById(id).appendChild(s);return s}
+function el(p,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;p.appendChild(e);return e}
+const poly=(p,pts,cls)=>el(p,"polygon",{points:pts.map(q=>q.join(",")).join(" "),class:cls});
+const rect=(p,x,y,w,h,cls,rx=0)=>el(p,"rect",{x,y,width:w,height:h,class:cls,rx});
+const line=(p,x1,y1,x2,y2,cls)=>el(p,"line",{x1,y1,x2,y2,class:cls});
+const txt=(p,x,y,t,cls,anchor="start",rot=0)=>el(p,"text",{x,y,class:cls,"text-anchor":anchor,transform:rot?`rotate(${rot} ${x} ${y})`:""},t);
+function arrowDefs(s){const d=el(s,"defs",{});const m=el(d,"marker",{id:"ar"+s.parentNode.id,viewBox:"0 0 10 10",refX:"10",refY:"5",markerWidth:"6",markerHeight:"6",orient:"auto-start-reverse"});el(m,"path",{d:"M0,1 L10,5 L0,9 z",style:"fill:var(--dim)"});return "url(#ar"+s.parentNode.id+")"}
+// dimension between two points, offset perpendicular by off, label
+function dim(s,mk,x1,y1,x2,y2,off,label){
+  const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L;
+  const a=[x1+nx*off,y1+ny*off],b=[x2+nx*off,y2+ny*off];
+  line(s,x1,y1,a[0]+nx*2*Math.sign(off),a[1]+ny*2*Math.sign(off),"dl");line(s,x2,y2,b[0]+nx*2*Math.sign(off),b[1]+ny*2*Math.sign(off),"dl");
+  el(s,"line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:"dl","marker-start":mk,"marker-end":mk});
+  let ang=Math.atan2(dy,dx)*180/Math.PI; if(ang>90)ang-=180; if(ang<-90)ang+=180;
+  const mx=(a[0]+b[0])/2+nx*Math.sign(off)*3.5, my=(a[1]+b[1])/2+ny*Math.sign(off)*3.5;
+  el(s,"text",{x:mx,y:my,class:"dt","text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(${ang} ${mx} ${my})`,style:"paint-order:stroke;stroke:var(--sheet);stroke-width:3px"},label);
+}
+
+/* ---- A: side section (y to the right = depth, z up). SVG y = -z ---- */
+(function(){
+  const s=svg("svgSide",[-26,-96,270,118]); const mk=arrowDefs(s);
+  const Z=z=>-z, P=([y,z])=>[y,-z];
+  const {W,D,H,T,h0,Ls,run}=G;
+  // base: floor, front lip, rear panel
+  rect(s,0,Z(T),D,T,"fill-wall"); rect(s,0,Z(h0),T,h0,"fill-wall"); rect(s,D-T,Z(H-T),T,H-T,"fill-wall");
+  // hood roof
+  rect(s,run,Z(H),D-run,T,"fill-wall");
+  // bezel (slope plate)
+  poly(s,[SP(0,0),SP(Ls,0),SP(Ls,T),SP(0,T)].map(P),"fill-wall");
+  // hood side wall outline (behind section plane)
+  poly(s,[[0,h0],[run,H],[D,H],[D,h0]].map(P),"hid");
+  // front panel PCB
+  poly(s,[SP(G.pcbS0,G.pcbDepth),SP(G.pcbS1,G.pcbDepth),SP(G.pcbS1,G.pcbDepth+G.pcbT),SP(G.pcbS0,G.pcbDepth+G.pcbT)].map(P),"fill-pcb");
+  // display module + glass (between key rows)
+  const ds0=G.pcbS1-DISP.py-DISP.h, ds1=G.pcbS1-DISP.py;
+  poly(s,[SP(ds0,G.pcbDepth-11),SP(ds1,G.pcbDepth-11),SP(ds1,G.pcbDepth-12.6),SP(ds0,G.pcbDepth-12.6)].map(P),"fill-pcb");
+  poly(s,[SP(ds0+1,G.pcbDepth-12.6),SP(ds1-1,G.pcbDepth-12.6),SP(ds1-1,G.pcbDepth-G.hDisp),SP(ds0+1,G.pcbDepth-G.hDisp)].map(P),"fill-dark");
+  // keys (hidden, at x = 19 mm: drawn dashed)
+  KEYS.slice(0,2).forEach(k=>{const sc=G.pcbS1-k.py; poly(s,[SP(sc-9,G.pcbDepth-G.hKeySkirt),SP(sc+9,G.pcbDepth-G.hKeySkirt),SP(sc+8,G.pcbDepth-G.hKeyTop),SP(sc-8,G.pcbDepth-G.hKeyTop)].map(P),"hid")});
+  // link plugs on back of front panel at top edge
+  poly(s,[SP(G.pcbS1-13.5,G.pcbDepth+G.pcbT),SP(G.pcbS1+14,G.pcbDepth+G.pcbT),SP(G.pcbS1+14,G.pcbDepth+G.pcbT+11),SP(G.pcbS1-13.5,G.pcbDepth+G.pcbT+11)].map(P),"fill-term");
+  // bezel boss
+  poly(s,[SP(G.pcbS1-4-3.5,T),SP(G.pcbS1-4+3.5,T),SP(G.pcbS1-4+3.5,G.pcbDepth),SP(G.pcbS1-4-3.5,G.pcbDepth)].map(P),"o2");
+  poly(s,[SP(G.pcbS0+4-3.5,T),SP(G.pcbS0+4+3.5,T),SP(G.pcbS0+4+3.5,G.pcbDepth),SP(G.pcbS0+4-3.5,G.pcbDepth)].map(P),"o2");
+  // main board
+  const yF=G.mbYrear-G.mbH, zb=T+G.mbStand;
+  rect(s,yF,Z(zb+1.6),G.mbH,1.6,"fill-pcb");
+  [yF+4,G.mbYrear-4].forEach(y=>rect(s,y-3.5,Z(zb),7,G.mbStand,"o2"));
+  rect(s,G.mbYrear-13.5,Z(zb+1.6+12.5),13.5,12.5,"fill-term"); rect(s,G.mbYrear,Z(zb+1.6+11),12,9,"fill-term");
+  rect(s,yF,Z(zb+1.6+12.5),13.5,12.5,"fill-term"); rect(s,yF-12,Z(zb+1.6+11),12,9,"fill-term");
+  // PSU shelf + PSU
+  const dk=G.deck; rect(s,dk.y0,Z(dk.z+dk.t),dk.y1-dk.y0,dk.t,"fill-wall");
+  rect(s,dk.y0+3,Z(dk.z+dk.t+G.psu.H),G.psu.W,G.psu.H,"fill-psu");
+  txt(s,dk.y0+3+G.psu.W/2,Z(dk.z+dk.t+G.psu.H/2)+3,"PSU LRS-75-24","lbl","middle");
+  // rear-panel ledge + feed-through
+  rect(s,D-T-6,Z(dk.z),6,3,"fill-wall"); rect(s,D-T-18,Z(19+6),18,12,"fill-term"); rect(s,D,Z(19+6),10,12,"fill-term");
+  // dims
+  dim(s,mk,0,0,D,0,14,`${D}`);
+  dim(s,mk,D,0,D,Z(H),-16,`${H}`);
+  dim(s,mk,0,0,0,Z(h0),14,`${h0}`);
+  dim(s,mk,...P(SP(0,0)),...P(SP(Ls,0)),10,`${Ls.toFixed(1)} along slope`);
+  dim(s,mk,run,Z(H),D,Z(H),-8,`${(D-run).toFixed(1)}`);
+  // angle arc
+  const [ay,az]=[0,h0]; el(s,"path",{d:`M ${ay+26} ${Z(az)} A 26 26 0 0 0 ${ay+26*G.cos} ${Z(az+26*G.sin)}`,class:"dl"});
+  txt(s,ay+29,Z(az+6),`${G.A}°`,"dt");
+  dim(s,mk,...P(SP(G.pcbS0,0)),...P(SP(G.pcbS0,G.pcbDepth)),8,`${G.pcbDepth.toFixed(1)}`);
+  txt(s,yF+G.mbH/2,Z(zb+1.6)+8,"main board 113.5 × 95","lbl","middle");
+  txt(s,dk.y0-2,Z(dk.z)+3,"shelf z = 36","lbl2","end");
+  txt(s,...P(SP(G.pcbS0+30,G.pcbDepth+10)),"front panel PCB","lbl");
+  txt(s,D+3,Z(H)-4,"rear panel","lbl2","end");
+})();
+
+/* ---- B: bezel face, true shape (x right, s up) ---- */
+(function(){
+  const {W,T,Ls}=G; const x0=T, x1=W-T;
+  const s=svg("svgBezel",[-6,-Ls-16,W+12,Ls+34]); const mk=arrowDefs(s);
+  const Y=v=>-v;
+  rect(s,x0,Y(Ls),x1-x0,Ls,"fill-wall");
+  // PCB outline (hidden)
+  rect(s,G.pcbX0,Y(G.pcbS1),G.pcbW,G.pcbH,"hid");
+  // display window, centred on module
+  const [mx,ms]=pcb2bz(DISP.px+DISP.w/2,DISP.py+DISP.h/2);
+  rect(s,mx-G.win.w/2,Y(ms+G.win.h/2),G.win.w,G.win.h,"fill-cut",1.5);
+  rect(s,mx-G.win.w/2-3,Y(ms+G.win.h/2+3),G.win.w+6,G.win.h+6,"o2",3);
+  rect(s,...(([a,b])=>[a,Y(b)])(pcb2bz(DISP.px,DISP.py)),DISP.w,DISP.h,"hid");
+  // keys
+  KEYS.forEach(k=>{const [kx,ks]=pcb2bz(k.px,k.py);rect(s,kx-G.keyHole/2,Y(ks+G.keyHole/2),G.keyHole,G.keyHole,"fill-cut",1);
+    rect(s,kx-9,Y(ks+9),18,18,"fill-key",1.5);
+    txt(s,kx,Y(ks)+3,k.n,"lbl","middle").setAttribute("style","fill:#e9eef0;font-weight:600;font-size:9px");
+    txt(s,kx,Y(ks-G.keyHole/2-6.5),k.t,"engr","middle");});
+  // bosses (hidden)
+  FPH.forEach(([px,py])=>{const [bx,bs]=pcb2bz(px,py);el(s,"circle",{cx:bx,cy:Y(bs),r:3.5,class:"hid"});el(s,"circle",{cx:bx,cy:Y(bs),r:1.6,class:"hid"})});
+  txt(s,x0+4,Y(4),"2D EXFOLIATOR","engr");
+  // centre lines
+  line(s,W/2,Y(Ls)-3,W/2,3,"cl");
+  // dims
+  dim(s,mk,x0,Y(0),x1,Y(0),9,`${x1-x0}`);
+  dim(s,mk,x0,Y(Ls),x0,Y(0),-7,`${Ls.toFixed(1)}`);
+  dim(s,mk,mx-G.win.w/2,Y(ms+G.win.h/2),mx+G.win.w/2,Y(ms+G.win.h/2),-6,`window ${G.win.w}`);
+  const [k1x,k1s]=pcb2bz(KEYS[0].px,KEYS[0].py),[k3x]=pcb2bz(KEYS[2].px,KEYS[2].py),[,k2s]=pcb2bz(KEYS[1].px,KEYS[1].py);
+  dim(s,mk,k1x,Y(Ls),k3x,Y(Ls),-5,`${(k3x-k1x).toFixed(0)} key c/c`);
+  dim(s,mk,k1x-14,Y(k1s),k1x-14,Y(k2s),0.1,"");
+  txt(s,k1x-17,Y((k1s+k2s)/2),`${(k1s-k2s).toFixed(2)}`,"dt","middle",-90);
+  txt(s,k1x,Y(Ls)+30,`${G.keyHole}×${G.keyHole}`,"dt","middle");
+})();
+
+/* ---- C: rear panel from behind (x mirrored) ---- */
+(function(){
+  const {W,H,T}=G; const s=svg("svgRear",[-8,-H-6,W+22,H+36]); const mk=arrowDefs(s);
+  const X=x=>W-x, Y=z=>-z;
+  rect(s,X(W-T),Y(H-T),W-2*T,H-T,"fill-wall");
+  rect(s,0,Y(H),W,T,"o2"); // roof edge beyond
+  const ext=p=>p.flange?{top:9.6,bot:7.9}:p.bezel?{top:p.bezel[1]/2,bot:p.bezel[1]/2}:p.flangeD?{top:p.flangeD/2,bot:p.flangeD/2}:p.id==="sw"?{top:9,bot:9}:{top:p.cut.d/2+3,bot:p.cut.d/2+3};
+  REAR.forEach(p=>{
+    const cx=X(p.x), cy=Y(p.z);
+    if(p.flange){rect(s,cx-p.flange/2,Y(p.z+9.6),p.flange,17.5,"o2",1);[-1,1].forEach(sg=>el(s,"circle",{cx:cx+sg*p.holes/2,cy:Y(p.z+5),r:1.6,class:"fill-cut"}))}
+    if(p.bezel)rect(s,cx-p.bezel[0]/2,cy-p.bezel[1]/2,p.bezel[0],p.bezel[1],"o2",1.5);
+    if(p.flangeD)el(s,"circle",{cx,cy,r:p.flangeD/2,class:"o2"});
+    if(p.id==="sw")el(s,"polygon",{points:[0,1,2,3,4,5].map(i=>[cx+9*Math.cos(i*Math.PI/3),cy+9*Math.sin(i*Math.PI/3)].join(",")).join(" "),class:"o2"});
+    if(p.cut.d){el(s,"circle",{cx,cy,r:p.cut.d/2,class:"fill-cut"});}
+    else rect(s,cx-p.cut.w/2,cy-p.cut.h/2,p.cut.w,p.cut.h,"fill-cut",p.cut.r||0);
+    const lab=p.cut.d?`Ø${p.cut.d}`:`${p.cut.w} × ${p.cut.h}`;
+    txt(s,cx,cy+ext(p).bot+7,lab,"dt","middle");
+    if(p.holes)txt(s,cx,cy+ext(p).bot+14,`2×Ø3.2 @ ${p.holes}`,"lbl2","middle");
+    line(s,cx-3,cy,cx+3,cy,"cl");line(s,cx,cy-3,cx,cy+3,"cl");
+  });
+  const nm={iec:"MAINS 230 V~",sw:"24 V ON",usb:"USB",ftm:"MOTOR",ftl:"LIMIT",fth:"HEATER",pg7:"TC"};
+  REAR.forEach(p=>txt(s,X(p.x),Y(p.z)-ext(p).top-3,nm[p.id],"engr","middle"));
+  dim(s,mk,X(W-T),Y(0),X(T),Y(0),24,`${W-2*T}`);
+  dim(s,mk,X(T),Y(0),X(T),Y(H-T),-9,`${H-T}`);
+  dim(s,mk,X(T),Y(H-T),X(31),Y(H-T),-6,`${31-T}`);
+  dim(s,mk,X(W-T),Y(0),X(W-T),Y(20),9,"20");
+  document.getElementById("rearList").textContent="Centres (x from the left side as seen from the front, z from the floor): "+REAR.map(p=>`${nm[p.id]} x ${p.x}, z ${p.z}`).join(" · ");
+})();
+
+/* ---- D: base top view (x right, y up = toward rear) ---- */
+(function(){
+  const {W,D,T}=G; const s=svg("svgTop",[-14,-D-10,W+34,D+28]); const mk=arrowDefs(s);
+  const Y=y=>-y;
+  rect(s,0,Y(D),W,D,"fill-wall"); rect(s,T,Y(D-T),W-2*T,D-2*T,"fill-cut");
+  // main board
+  rect(s,G.mbX,Y(G.mbYrear),G.mbW,G.mbH,"fill-pcb",2);
+  MBH.forEach(([bx,by])=>{const [x,y]=mb2box(bx,by);el(s,"circle",{cx:x,cy:Y(y),r:3.5,class:"o"})});
+  MBT.forEach(t=>{const [x0,y0]=mb2box(t.x0,t.y0),[x1,y1]=mb2box(t.x1,t.y1);rect(s,Math.min(x0,x1),Y(Math.max(y0,y1)),Math.abs(x1-x0),Math.abs(y1-y0),"fill-term");
+    const cx=(x0+x1)/2,cy=(y0+y1)/2; txt(s,cx,Y(cy)+2.5,t.n,"lbl2","middle").setAttribute("style","font-size:5.5px")});
+  // rear-panel internals footprint
+  REAR.forEach(p=>{const w=p.flange||p.cut.w||p.cut.d; rect(s,p.x-w/2,Y(D-T),w,p.depth,"hid")});
+  // PSU shelf hatched
+  const dk=G.deck; const pat=el(el(s,"defs",{}),"pattern",{id:"hatch",width:"5",height:"5",patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});el(pat,"line",{x1:0,y1:0,x2:0,y2:5,style:"stroke:var(--ink-2);stroke-width:.6"});
+  el(s,"rect",{x:dk.x0,y:Y(dk.y1),width:dk.x1-dk.x0,height:dk.y1-dk.y0,style:"fill:url(#hatch);stroke:var(--ink);stroke-width:.8;fill-opacity:.9"});
+  G.pillars.forEach(y=>rect(s,dk.x1-4,Y(y+4),W-T-dk.x1+4,8,"o"));
+  line(s,dk.x1+3.5,Y(dk.y0-6),dk.x1+3.5,Y(dk.y1+3),"cl");
+  txt(s,dk.x1+6,Y(dk.y0-4),"hinge axis","lbl2","start",-90);
+  txt(s,(dk.x0+dk.x1)/2,Y(dk.y1-12),"PSU shelf (above board)","lbl","middle");
+  txt(s,G.mbX+G.mbW/2,Y(G.mbYrear-G.mbH/2),"main board","lbl","middle").setAttribute("style","fill:#fff");
+  // dims
+  dim(s,mk,0,Y(0),W,Y(0),10,`${W}`);
+  dim(s,mk,W,Y(0),W,Y(D),-12,`${D}`);
+  dim(s,mk,T,Y(G.mbYrear-G.mbH),G.mbX,Y(G.mbYrear-G.mbH),8,`${G.mbX-T}`);
+  dim(s,mk,G.mbX,Y(G.mbYrear),G.mbX,Y(D-T),-6,`${D-T-G.mbYrear}`);
+  dim(s,mk,G.mbX+G.mbW,Y(T),G.mbX+G.mbW,Y(G.mbYrear-G.mbH),-6,`${G.mbYrear-G.mbH-T}`);
+  txt(s,W/2,Y(T)+-3,"FRONT","engr","middle");
+})();
+
+/* ================= 3D ================= */
+(function(){
+  const host=document.getElementById("v3d");
+  if(!window.THREE){host.insertAdjacentHTML("beforeend",'<p style="padding:20px">The 3D viewer could not load. The drawings below show the same design.</p>');return}
+  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); host.prepend(renderer.domElement);
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(32,1,5,5000);
+  const ctl=new THREE.OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.target.set(0,40,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8899a0,0.75));
+  const dl=new THREE.DirectionalLight(0xffffff,0.7); dl.position.set(200,400,300); scene.add(dl);
+  const dl2=new THREE.DirectionalLight(0xffffff,0.25); dl2.position.set(-300,150,-200); scene.add(dl2);
+  const {W,D,H,T,h0}=G;
+  const V=(x,y,z)=>new THREE.Vector3(x-W/2,z,D/2-y);              // box (x,y,z) -> three
+  const parts={}; const mats=[];
+  function mat(c,opts={}){const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:.05},opts));mats.push(m);return m}
+  function group(key,label,color){const g=new THREE.Group();g.userData={label,color,base:new THREE.Vector3()};scene.add(g);parts[key]=g;return g}
+  function boxAt(g,x0,x1,y0,y1,z0,z1,m){const b=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(z1-z0),Math.abs(y1-y0)),m);b.position.copy(V((x0+x1)/2,(y0+y1)/2,(z0+z1)/2));g.add(b);return b}
+  function cylAt(g,x,y,z,r,len,axis,m){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,32),m);if(axis==="y")c.rotation.x=Math.PI/2;if(axis==="x")c.rotation.z=Math.PI/2;c.position.copy(V(x,y,z));g.add(c);return c}
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+  // ---- P1 base
+  const base=group("base","P1 Base",0x5b6b75); const mBase=mat(0x5b6b75);
+  boxAt(base,0,W,0,D,0,T,mBase); boxAt(base,0,W,0,T,0,h0,mBase); boxAt(base,0,T,0,D,0,h0,mBase); boxAt(base,W-T,W,0,D,0,h0,mBase);
+  MBH.forEach(([bx,by])=>{const [x,y]=mb2box(bx,by);cylAt(base,x,y,T+G.mbStand/2,3.5,G.mbStand,"z",mBase)});
+  const dk=G.deck; G.pillars.forEach(y=>boxAt(base,dk.x1-4,W-T,y-4,y+4,T,dk.z,mBase));
+  // ---- P4 rear panel + parts
+  const rear=group("rear","P4 Rear panel",0x46545c); const mRear=mat(0x46545c);
+  boxAt(rear,T,W-T,D-T,D,T,H-T,mRear); boxAt(rear,dk.x0,dk.x1,D-T-6,D-T,dk.z-3,dk.z,mRear);
+  REAR.forEach(p=>{const m=mat(p.col,{roughness:.5});
+    if(p.id==="iec"){boxAt(rear,p.x-p.cut.w/2,p.x+p.cut.w/2,D-T-p.depth,D,p.z-p.cut.h/2,p.z+p.cut.h/2,m);boxAt(rear,p.x-p.bezel[0]/2,p.x+p.bezel[0]/2,D,D+4.1,p.z-p.bezel[1]/2,p.z+p.bezel[1]/2,m)}
+    else if(p.id==="sw"){cylAt(rear,p.x,D+6,p.z,6,14,"y",m);boxAt(rear,p.x-14,p.x+14,D-T-p.depth,D-T,p.z-14,p.z+14,mat(0x202325));
+      const lever=cylAt(rear,p.x,D+20,p.z+4,2,24,"y",m);lever.rotation.set(Math.PI/2-0.35,0,0)}
+    else if(p.flange){boxAt(rear,p.x-p.cut.w/2,p.x+p.cut.w/2,D-T-p.depth,D+9,p.z-p.cut.h/2,p.z+p.cut.h/2,m);boxAt(rear,p.x-p.flange/2,p.x+p.flange/2,D,D+2,p.z-7.9,p.z+9.6,m)}
+    else if(p.id==="usb"){cylAt(rear,p.x,D-T-p.depth/2,p.z,10,p.depth,"y",m);cylAt(rear,p.x,D+1.5,p.z,p.flangeD/2,3,"y",m)}
+    else {cylAt(rear,p.x,D-T-p.depth/2+10,p.z,p.cut.d/2,p.depth+20,"y",m)}});
+  // ---- main board
+  const mb=group("mb","Main board",0x1f7a52); const mPcb=mat(0x1f7a52,{roughness:.6}); const mTerm=mat(0x3faa6b,{roughness:.6});
+  const zb=T+G.mbStand;
+  boxAt(mb,G.mbX,G.mbX+G.mbW,G.mbYrear-G.mbH,G.mbYrear,zb,zb+1.6,mPcb);
+  MBT.forEach(t=>{const [x0,y0]=mb2box(t.x0,t.y0),[x1,y1]=mb2box(t.x1,t.y1);boxAt(mb,x0,x1,y0,y1,zb+1.6,zb+1.6+12.5,mTerm);
+    const ext=13; if(t.dir==="-y")boxAt(mb,x0+.5,x1-.5,y0,y0+ext,zb+4,zb+13,mTerm); if(t.dir==="+y")boxAt(mb,x0+.5,x1-.5,y1-ext,y1,zb+4,zb+13,mTerm); if(t.dir==="+x")boxAt(mb,x1,x1+ext,y0+.5,y1-.5,zb+4,zb+13,mTerm)});
+  {const [x,y]=mb2box(101,40);boxAt(mb,x-12.7,x+12.7,y-9,y+9,zb+1.6,zb+4.7,mat(0xb8bec2,{metalness:.6,roughness:.4}))}
+  // ---- P5 PSU shelf + PSU (pivot on hinge axis)
+  const deckPivot=new THREE.Group(); deckPivot.position.copy(V(dk.x1+1.5,0,dk.z)); deckPivot.position.z=0; scene.add(deckPivot);
+  const deckG=group("deck","P5 PSU shelf + PSU",0x8a7a5c); scene.remove(deckG); deckPivot.add(deckG);
+  deckG.position.set(-(dk.x1+1.5-W/2),-dk.z,0);
+  const mDeck=mat(0x8a7a5c);
+  boxAt(deckG,dk.x0,dk.x1,dk.y0,dk.y1,dk.z,dk.z+dk.t,mDeck); boxAt(deckG,dk.x0,dk.x0+3,dk.y0,dk.y1,dk.z+dk.t,dk.z+dk.t+8,mDeck);
+  const px0=dk.x0+3, py0=dk.y0+3, pz0=dk.z+dk.t;
+  boxAt(deckG,px0,px0+G.psu.L,py0,py0+G.psu.W,pz0,pz0+G.psu.H,mat(0xb9c0c4,{metalness:.55,roughness:.45}));
+  boxAt(deckG,px0+G.psu.L-14,px0+G.psu.L-1,py0+12,py0+G.psu.W-12,pz0+2,pz0+12,mat(0x1a1d1f));
+  // ---- P2 hood
+  const hood=group("hood","P2 Hood",0xc9d1d4); const mHood=mat(0xc9d1d4,{transparent:true,side:THREE.DoubleSide});
+  const sideShape=new THREE.Shape([[0,h0],[G.run,H],[D,H],[D,h0]].map(([y,z])=>new THREE.Vector2(y-D/2,z)));
+  [0,W-T].forEach(x0=>{const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sideShape,{depth:T,bevelEnabled:false}),mHood);m.rotation.y=Math.PI/2;m.position.set(x0-W/2,0,0);
+    // rotation maps local X -> -Z, so position z handles mirror: local X = y - D/2 -> three z = -(y - D/2) = D/2 - y ✓
+    hood.add(m)});
+  boxAt(hood,0,W,G.run,D,H-T,H,mHood);
+  // ---- P3 bezel + front panel (slope frame)
+  const slope=new THREE.Group(); slope.position.copy(V(W/2,0,h0)); slope.rotation.x=G.rad-Math.PI/2; scene.add(slope);
+  const bez=group("bezel","P3 Front bezel",0x2b3236); scene.remove(bez); slope.add(bez);
+  const mBez=mat(0x2b3236,{roughness:.85,transparent:true,side:THREE.DoubleSide});
+  const sh=new THREE.Shape(); const bx0=T-W/2,bx1=W/2-T; sh.moveTo(bx0,0);sh.lineTo(bx1,0);sh.lineTo(bx1,G.Ls);sh.lineTo(bx0,G.Ls);sh.lineTo(bx0,0);
+  const L=(x,sv)=>[x-W/2,sv];
+  function holeRect(cx,cs,w,h){const p=new THREE.Path();const [x,y]=L(cx,cs);p.moveTo(x-w/2,y-h/2);p.lineTo(x+w/2,y-h/2);p.lineTo(x+w/2,y+h/2);p.lineTo(x-w/2,y+h/2);p.lineTo(x-w/2,y-h/2);sh.holes.push(p)}
+  const [wx,ws]=pcb2bz(DISP.px+DISP.w/2,DISP.py+DISP.h/2); holeRect(wx,ws,G.win.w,G.win.h);
+  KEYS.forEach(k=>{const [kx,ks]=pcb2bz(k.px,k.py);holeRect(kx,ks,G.keyHole,G.keyHole)});
+  const bezMesh=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:T,bevelEnabled:false}),mBez); bezMesh.position.z=-T; bez.add(bezMesh);
+  const S=(g,x0,x1,s0,s1,d0,d1,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(s1-s0),Math.abs(d1-d0)),m);b.position.set((x0+x1)/2-W/2,(s0+s1)/2,-(d0+d1)/2);g.add(b);return b};
+  FPH.forEach(([px,py])=>{const [x,sv]=pcb2bz(px,py);const c=new THREE.Mesh(new THREE.CylinderGeometry(3.5,3.5,G.bossH,20),mBez);c.rotation.x=Math.PI/2;c.position.set(x-W/2,sv,-(T+G.bossH/2));bez.add(c)});
+  const fp=group("fp","Front panel + display + keys",0x1f7a52); scene.remove(fp); slope.add(fp);
+  const pd=G.pcbDepth;
+  S(fp,G.pcbX0,G.pcbX0+G.pcbW,G.pcbS0,G.pcbS1,pd,pd+G.pcbT,mPcb);
+  {const [x0,s1]=pcb2bz(DISP.px,DISP.py),[x1,s0]=pcb2bz(DISP.px+DISP.w,DISP.py+DISP.h);
+   S(fp,x0,x1,s0,s1,pd-11,pd-12.6,mat(0xc0392b,{roughness:.6}));
+   S(fp,x0+6,x1-10,s0+0.5,s1-0.5,pd-12.6,pd-G.hDisp,mat(0x0b1d2a,{roughness:.25,metalness:.2}))}
+  const mCap=mat(0x2a3440,{roughness:.5}), mCapClear=mat(0xdfe8ee,{roughness:.2,transparent:true,opacity:.85}), mBob=mat(0xa3262a);
+  KEYS.forEach((k,i)=>{const [kx,ks]=pcb2bz(k.px,k.py);
+    S(fp,kx-9.5,kx+9.5,ks-9.5,ks+9.5,pd-11,pd-12.6,mBob); S(fp,kx-7,kx+7,ks-7,ks+7,pd-12.6,pd-21,mat(0x1c1c1c));
+    S(fp,kx-9,kx+9,ks-9,ks+9,pd-G.hKeySkirt,pd-G.hKeyTop,i<2?mCap:mCapClear)});
+  [[42.6,76.1],[78.6,112.1]].forEach(([a,b])=>{const [x0]=pcb2bz(a,0),[x1]=pcb2bz(b,0);S(fp,x0,x1,G.pcbS1-13.5,G.pcbS1+14,pd+G.pcbT,pd+G.pcbT+11,mTerm)});
+
+  // ---- legend
+  const leg=document.getElementById("legend"); let hi=null;
+  const order=["hood","bezel","fp","deck","mb","rear","base"];
+  order.forEach(k=>{const g=parts[k];const b=document.createElement("button");b.type="button";b.setAttribute("aria-pressed","false");
+    b.innerHTML=`<span class="sw" style="background:#${g.userData.color.toString(16).padStart(6,"0")}"></span>${g.userData.label}`;
+    b.onclick=()=>{hi=hi===k?null:k;[...leg.children].forEach((c,i)=>c.setAttribute("aria-pressed",String(order[i]===hi)));applyHighlight()};leg.appendChild(b)});
+  let hoodMode="solid";
+  scene.traverse(o=>{if(o.isMesh){o.material=o.material.clone()}});
+  function applyHighlight(){
+    scene.traverse(o=>{if(!o.isMesh)return;let p=o;while(p&&!Object.values(parts).includes(p))p=p.parent;const key=Object.keys(parts).find(k=>parts[k]===p);
+      const m=o.material; const isShell=key==="hood"||key==="bezel";
+      let op=1; if(isShell&&hoodMode==="ghost")op=key==="hood"?0.16:0.35; if(hi&&key!==hi)op=Math.min(op,0.12);
+      m.transparent=op<1||m.userData.keepT; m.opacity=op; m.depthWrite=op>=1;
+      o.visible=!(isShell&&hoodMode==="off")&&!((key==="fp")&&hoodMode==="off");});
+  }
+  // ---- controls
+  const ex=document.getElementById("explode"),exO=document.getElementById("explodeOut"),dkR=document.getElementById("deck"),dkO=document.getElementById("deckOut");
+  function applyPose(){
+    const e=ex.value/100; exO.textContent=Math.round(e*100)+"%";
+    parts.hood.position.y=e*90;
+    slope.position.copy(V(W/2,0,h0)).add(new THREE.Vector3(0,G.cos*90*e+e*90,G.sin*90*e));
+    fp.position.z=-e*40;
+    parts.rear.position.z=-e*70; deckPivot.position.y=dk.z+e*55; parts.mb.position.y=e*22;
+    const a=dkR.value; dkO.textContent=a+"°"; deckPivot.rotation.z=-a*Math.PI/180;
+  }
+  ex.oninput=applyPose; dkR.oninput=applyPose;
+  document.querySelectorAll("#hoodSeg button").forEach(b=>b.onclick=()=>{hoodMode=b.dataset.hood;document.querySelectorAll("#hoodSeg button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));applyHighlight()});
+  const VIEWS={iso:[330,250,420],front:[0,120,560],side:[560,140,0],rear:[-260,220,-440],top:[0,620,1]};
+  function setView(v){const p=VIEWS[v];cam.position.set(...p);ctl.target.set(0,40,0);ctl.update()}
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+  setView("iso"); applyPose(); applyHighlight();
+  function size(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  new ResizeObserver(size).observe(host); size();
+  (function loop(){ctl.update();renderer.render(scene,cam);requestAnimationFrame(loop)})();
+})();
+</script>

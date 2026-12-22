@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2D Exfoliator Enclosure</title>
+<meta name="claude:search" content="Engineering page for the Rev 15 3D-printed enclosure of the 2D exfoliator. It has an orbitable 3D model with exploded view, and an animated step-by-step guide that shows where every brass heat-set insert and M3 screw goes, with a matching cross-section, and a second animation that runs each cable from pin to pin. Also dimensioned drawings, parts lists, wiring and assembly order. Looks like an engineering drawing sheet. Also: assembly manual, fastener guide, wiring guide, CAD viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#f3f5f3; --sheet:#ffffff; --ink:#18242a; --ink-2:#4a5a60; --rule:#cdd6d4; --grid:#e6ecea;
+  --accent:#0f6b4f; --accent-ink:#ffffff; --dim:#b4471f; --warn-bg:#fff4e0; --warn-ink:#7a4a00;
+  --brass:#d79a2b; --steel:#87959c; --plastic:#c9d5d3; --part:#9fc4b8; --p-pcb:#1f7a52; --p-psu:#b9c0c4; --p-term:#3faa6b;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --paper:#0f1416; --sheet:#151c1f; --ink:#e3eae8; --ink-2:#9fb0b3; --rule:#2b373b; --grid:#1d2629;
+  --accent:#3ccf98; --accent-ink:#06261b; --dim:#ff8a5c; --warn-bg:#2d2412; --warn-ink:#f3c77a;
+  --brass:#e3ad45; --steel:#93a2a9; --plastic:#3b4a4d; --part:#3f6b5e; --p-psu:#6d777c}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#0f1416; --sheet:#151c1f; --ink:#e3eae8; --ink-2:#9fb0b3; --rule:#2b373b; --grid:#1d2629;
+  --accent:#3ccf98; --accent-ink:#06261b; --dim:#ff8a5c; --warn-bg:#2d2412; --warn-ink:#f3c77a;
+  --brass:#e3ad45; --steel:#93a2a9; --plastic:#3b4a4d; --part:#3f6b5e; --p-psu:#6d777c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 16px 64px;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;letter-spacing:.01em}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.05;font-weight:700}
+h2{font-size:22px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+h2 .no{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+h3{font-size:16px;font-weight:600}
+p{margin:0;max-width:72ch}
+a{color:var(--accent)}
+.mono,code{font-family:var(--f-mono);font-size:.9em;overflow-wrap:anywhere}
+.eyebrow{font-size:14px;color:var(--ink-2)}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:4px}
+.titleblock{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;border-bottom:2px solid var(--ink);padding-bottom:18px}
+.tb-cells{display:grid;grid-template-columns:repeat(4,minmax(0,auto));border:1px solid var(--ink);font-size:13px}
+.tb-cells div{padding:6px 10px;border-right:1px solid var(--ink);display:flex;flex-direction:column;gap:2px}
+.tb-cells div:last-child{border-right:0}
+.tb-cells b{font-family:var(--f-mono);font-weight:500}
+.tb-cells span{color:var(--ink-2)}
+.lede{font-size:16.5px;color:var(--ink-2)}
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule)}
+.specs div{background:var(--sheet);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.specs b{font-family:var(--f-mono);font-size:18px;font-weight:500}
+.specs span{font-size:13px;color:var(--ink-2)}
+/* viewers */
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+.v3d{position:relative;min-height:520px;background:linear-gradient(var(--sheet),var(--grid));border-right:1px solid var(--rule);overflow:hidden}
+.v3d canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:pan-y}
+.v3d .hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--ink-2);pointer-events:none}
+.v3d .msg{position:absolute;inset:0;display:grid;place-content:center;padding:20px;text-align:center;color:var(--ink-2)}
+.panel{padding:16px;display:flex;flex-direction:column;gap:14px}
+.ctl{display:flex;flex-direction:column;gap:6px}
+.ctl label,.ctl .lab{font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+output{font-family:var(--f-mono);font-weight:400;color:var(--ink-2)}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px;margin:0}
+.seg{display:flex;border:1px solid var(--rule);border-radius:4px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:13px;padding:9px 4px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--rule)}
+button[aria-pressed=true]{background:var(--accent)!important;color:var(--accent-ink)!important}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.btn,.presets button{font:inherit;font-size:13.5px;padding:8px 12px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn:hover,.presets button:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:84px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.legend{display:flex;flex-direction:column;gap:2px}
+.legend button{display:flex;align-items:center;gap:8px;font:inherit;font-size:13.5px;text-align:left;background:none;border:0;color:var(--ink);padding:5px 6px;border-radius:3px;cursor:pointer}
+.legend button:hover{background:var(--grid)}
+.sw{width:12px;height:12px;border-radius:2px;flex:none;border:1px solid var(--ink-2)}
+/* fastener guide */
+.phase{display:grid;grid-template-columns:5fr 9fr;gap:12px}
+.phase h3{margin-bottom:6px;font-size:14px;color:var(--ink-2)}
+.phase div>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.phase button{font:inherit;font-size:13px;line-height:1.25;text-align:left;padding:8px 9px;min-height:52px;border:1px solid var(--rule);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.phase button:hover{border-color:var(--accent)}
+.phase button b{font-family:var(--f-mono);font-weight:500;margin-right:4px}
+.guide .v3d{min-height:560px}
+.pin{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--sheet);color:var(--ink);border:1.5px solid var(--ink-2);font:500 13px/19px var(--f-mono);text-align:center;pointer-events:none}
+.pin.on{background:var(--dim);border-color:var(--dim);color:#fff}
+:root[data-theme="dark"] .pin.on{color:#1a0d06}
+.pin.done{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.phase.one{grid-template-columns:minmax(0,1fr)}
+.tag3{position:absolute;left:0;top:0;padding:3px 8px;border-radius:4px;background:var(--dim);color:#fff;font:500 13px/1.3 var(--f-mono);white-space:nowrap;pointer-events:none;visibility:hidden}
+:root[data-theme="dark"] .tag3{color:#1a0d06}
+#wSec{display:block;width:100%;height:auto;background:var(--grid);border-radius:4px}
+#wSec text{font-family:var(--f-body);font-size:12.5px;fill:var(--ink)}
+#wSec text.m{font-family:var(--f-mono);font-size:11.8px}
+.cap3d{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:6px 10px;border-radius:4px;background:var(--sheet);pointer-events:none;z-index:1}
+.cap3d b{font-family:var(--f-head);font-size:20px;display:block;line-height:1.2}
+.cap3d span{color:var(--ink-2);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule);grid-column:1/-1}
+.bar input{flex:1 1 160px}
+#sec{display:block;width:100%;height:auto;background:var(--grid);border-radius:4px}
+#sec text{font-family:var(--f-body);font-size:1.68px;fill:var(--ink)}
+#sec .d{fill:var(--dim);font-family:var(--f-mono)}
+.do{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+.hw{font-family:var(--f-mono);font-size:14px;color:var(--accent);font-weight:500}
+.stop{background:var(--warn-bg);color:var(--warn-ink);padding:9px 11px;border-radius:4px;font-size:14px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.rules div{padding:14px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
+/* drawings */
+.draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.draw{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+.draw .cap{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.draw .cap span{font-size:13px;color:var(--ink-2)}
+.svgbox{overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:440px}
+svg .o{fill:none;stroke:var(--ink);stroke-width:1.1}
+svg .o2{fill:none;stroke:var(--ink-2);stroke-width:.7}
+svg .hid{fill:none;stroke:var(--ink-2);stroke-width:.6;stroke-dasharray:3 2}
+svg .fill-wall{fill:var(--grid);stroke:var(--ink);stroke-width:1}
+svg .fill-pcb{fill:var(--p-pcb);stroke:var(--ink);stroke-width:.6;opacity:.85}
+svg .fill-psu{fill:var(--p-psu);stroke:var(--ink);stroke-width:.6}
+svg .fill-term{fill:var(--p-term);stroke:var(--ink);stroke-width:.5}
+svg .fill-cut{fill:var(--paper);stroke:var(--ink);stroke-width:1}
+svg .ins{fill:var(--brass);stroke:var(--ink);stroke-width:.6}
+svg .dl{stroke:var(--dim);stroke-width:.6;fill:none}
+svg .dt{fill:var(--dim);font-family:var(--f-mono);font-size:5.4px}
+svg .lbl{fill:var(--ink);font-family:var(--f-body);font-size:5.6px}
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:4px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--ink-2);font-weight:600;background:var(--paper)}
+tr:last-child td{border-bottom:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.two>div{display:flex;flex-direction:column;gap:12px}
+.steps{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.note{background:var(--warn-bg);color:var(--warn-ink);padding:12px 14px;border-radius:4px;font-size:14.5px}
+@media (max-width:960px){.viewer,.guide{grid-template-columns:minmax(0,1fr)}.v3d,.guide .v3d{min-height:420px;border-right:0;border-bottom:1px solid var(--rule)}.draw-grid,.two,.rules,.phase{grid-template-columns:minmax(0,1fr)}.titleblock{grid-template-columns:minmax(0,1fr)}.guide .panel{order:3}.guide .bar{order:2;border-top:0;border-bottom:1px solid var(--rule)}}
+@media (min-width:640px) and (max-width:960px){.guide .panel{display:grid;grid-template-columns:1fr 1fr;align-items:start}}
+@media (max-width:600px){.tb-cells{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-cells div:nth-child(2){border-right:0}.tb-cells div:nth-child(-n+2){border-bottom:1px solid var(--ink)}
+.stack{font-size:14px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 10px}.stack td:first-child{font-weight:600}.stack td:empty{display:none}}
+</style></head><body>
+<div class="wrap">
+
+<header class="titleblock">
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <div class="eyebrow">Physics Core Facilities · Lab Automation Unit</div>
+    <h1>2D Exfoliator Enclosure</h1>
+    <p class="lede">A 3D-printed desktop console with a 45° operator panel that slides into the hood. The power supply sits on an aluminum bridge above the main board. Four screws at the back and four at the sides release the hood.</p>
+  </div>
+  <div class="tb-cells" aria-label="Drawing title block">
+    <div><span>Revision</span><b>15</b></div>
+    <div><span>Date</span><b>2026-12-21</b></div>
+    <div><span>Units</span><b>mm</b></div>
+    <div><span>Hood · panels</span><b>11 · 12/14</b></div>
+  </div>
+</header>
+
+<div class="specs" aria-label="Key figures">
+  <div><b>214 × 214 × 110</b><span>Outer W × D × H, plus 5 mm legs</span></div>
+  <div><b>45°</b><span>Operator panel slope</span></div>
+  <div><b>4 panels + 4 legs</b><span>Chassis, hood, back plate, front panel</span></div>
+  <div><b>24 inserts</b><span>M3 × 4 mm brass, heat-set</span></div>
+  <div><b>36 screws, 10 nuts</b><span>All M3</span></div>
+</div>
+
+<section id="model">
+  <h2><span class="no">01</span>Assembly model</h2>
+  <div class="sheet viewer">
+    <div class="v3d" id="v1" role="img" aria-label="Interactive 3D model of the Rev 15 enclosure"><div class="msg">Loading the Rev 15 model…</div><div class="hint">Drag to orbit</div></div>
+    <div class="panel">
+      <div class="presets" role="group" aria-label="Views" id="views"></div>
+      <div class="ctl">
+        <label for="explode">Explode <output id="explodeOut">0%</output></label>
+        <input id="explode" type="range" min="0" max="100" value="0">
+      </div>
+      <div class="ctl"><div class="lab" id="zl">Zoom</div>
+        <div class="seg" role="group" aria-labelledby="zl"><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zin" aria-label="Zoom in">+</button></div></div>
+      <div class="ctl"><div class="lab" id="hl">Hood and front panel</div>
+        <div class="seg" role="group" aria-labelledby="hl" id="hoodSeg">
+          <button type="button" data-hood="solid" aria-pressed="true">Solid</button>
+          <button type="button" data-hood="ghost" aria-pressed="false">See-through</button>
+          <button type="button" data-hood="off" aria-pressed="false">Removed</button>
+        </div></div>
+      <div class="ctl"><div class="lab">Parts <output>tap to highlight</output></div><div class="legend" id="legend"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="fasteners">
+  <h2><span class="no">02</span>Putting in the inserts and screws</h2>
+  <p>Fit all 24 brass inserts into the bare prints first, then follow the screws in order. The 3D view shows where each one goes. The cross-section beside it is drawn to scale and shows how deep it sits.</p>
+  <div class="phase" id="phase"></div>
+  <div class="sheet guide">
+    <div class="v3d" id="v2" role="img" aria-label="Animation of the selected fastening step"><div class="cap3d"><b id="gTitle"></b><span id="gDir"></span></div><div id="pins"></div></div>
+    <div class="panel">
+      <svg id="sec" viewBox="-13 -17 48 34" role="img" aria-label="Cross-section of the joint"></svg>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="hw" id="gHw"></div>
+        <ol class="do" id="gDo"></ol>
+        <div class="stop" id="gStop"></div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="btn" type="button" id="gPrev">← Back</button>
+      <button class="btn main" type="button" id="gPlay">Pause</button>
+      <button class="btn" type="button" id="gNext">Next →</button>
+      <input type="range" id="gScrub" min="0" max="1000" value="0" aria-label="Position in this step">
+      <button class="btn" type="button" id="gLoop" aria-pressed="false">Repeat step</button>
+      <button class="btn" type="button" id="gSlow" aria-pressed="false">Half speed</button>
+      <button class="btn" type="button" id="gView">Reset view</button>
+    </div>
+  </div>
+  <div class="rules">
+    <div class="sheet"><h3>Heat</h3><p>Use an insert tip in a temperature-controlled iron. About 220 °C for PETG and 240 °C for ASA are starting points. Test one insert on a scrap print with the same Ø4.1 mm bore.</p></div>
+    <div class="sheet"><h3>Press</h3><p>Let the heat do the work. Push straight down with light pressure, stop when the rim is flush, and lift the tip straight out. Let it cool fully before a screw goes in.</p></div>
+    <div class="sheet"><h3>Tighten</h3><p>Start every screw in a group by hand, then snug them in the numbered crosswise order. If a screw goes tight before the parts touch, stop and measure. Never use a screw to pull a gap closed.</p></div>
+  </div>
+  <h3>Hardware to lay out</h3>
+  <div class="tbl"><table class="stack"><thead><tr><th>Item</th><th>Qty</th><th>Where</th></tr></thead><tbody id="fastTbl"></tbody></table></div>
+</section>
+
+<section id="drawings">
+  <h2><span class="no">03</span>Dimensioned views</h2>
+  <p>X runs right as the operator sees it, Y runs to the rear, and Z runs up. The origin is the front-left corner of the chassis underside. Yellow circles are brass inserts.</p>
+  <div class="draw-grid">
+    <div class="sheet draw"><div class="cap"><h3>A · Side section</h3><span>front at left</span></div><div class="svgbox" id="svgSide"></div></div>
+    <div class="sheet draw"><div class="cap"><h3>B · Front panel, true shape</h3><span>looking at the slope</span></div><div class="svgbox" id="svgFace"></div></div>
+    <div class="sheet draw"><div class="cap"><h3>C · Back plate</h3><span>seen from behind</span></div><div class="svgbox" id="svgRear"></div></div>
+    <div class="sheet draw"><div class="cap"><h3>D · Chassis, top view</h3><span>bridge and supply dashed</span></div><div class="svgbox" id="svgTop"></div></div>
+  </div>
+</section>
+
+<section id="parts">
+  <h2><span class="no">04</span>Printed parts</h2>
+  <div class="tbl"><table class="stack"><thead><tr><th>Part</th><th>Qty</th><th>Size and orientation</th><th>Project file</th><th>What it carries</th></tr></thead><tbody id="printTbl"></tbody></table></div>
+  <p>Use ASA in a ventilated, enclosed printer, or PETG after checking heat and creep. Start with a 0.4 mm nozzle, 0.2 mm layers, five walls and 25% infill, with solid infill around the insert posts. File paths are inside <code>Enclosure_box/FourPart</code>.</p>
+</section>
+
+<section id="bought">
+  <h2><span class="no">05</span>Purchased parts and where they go</h2>
+  <div class="tbl"><table class="stack"><thead><tr><th>Part</th><th>Order no.</th><th>Location</th><th>Opening</th><th>Held by</th></tr></thead><tbody id="bomTbl"></tbody></table></div>
+</section>
+
+<section id="wiring">
+  <h2><span class="no">06</span>Connecting the cables</h2>
+  <p>Work in this order. The five low connections go in before the bridge and supply cover them, and the two display links go in last, with the hood held above the chassis.</p>
+  <div class="note"><b>24 V discrete main board only.</b> Never connect 24 V to the older Main_Board, which takes 6–7 V. Check the label at J1 first.</div>
+  <div class="phase one"><div><h3>Connections in assembly order</h3><div id="wMenu"></div></div></div>
+  <div class="sheet guide">
+    <div class="v3d" id="v3" role="img" aria-label="Animation of the selected cable"><div class="cap3d"><b id="wTitle"></b><span id="wDir"></span></div><div class="tag3" id="wFrom"></div><div class="tag3" id="wTo"></div></div>
+    <div class="panel">
+      <svg id="wSec" viewBox="0 0 300 170" role="img"></svg>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="hw" id="wHw"></div>
+        <ol class="do" id="wDo"></ol>
+        <div class="stop" id="wStop"></div>
+      </div>
+    </div>
+    <div class="bar">
+      <button class="btn" type="button" id="wPrev">← Back</button>
+      <button class="btn main" type="button" id="wPlay">Pause</button>
+      <button class="btn" type="button" id="wNext">Next →</button>
+      <input type="range" id="wScrub" min="0" max="1000" value="0" aria-label="Position in this step">
+      <button class="btn" type="button" id="wLoop" aria-pressed="false">Repeat step</button>
+      <button class="btn" type="button" id="wSlow" aria-pressed="false">Half speed</button>
+      <button class="btn" type="button" id="wView">Reset view</button>
+    </div>
+  </div>
+  <p>Board pin positions come from the KiCad files. The routes are a suggestion, and the supply, inlet and switch terminals are drawn approximately. Wire colors only tell the wires apart, except red and black for 24 V and green/yellow for earth. Follow the numbers and marks on the real parts, and check every wire with a meter.</p>
+  <h3>All connections</h3>
+  <div class="tbl"><table class="stack"><thead><tr><th>Connection</th><th>Pin 1 onward</th></tr></thead><tbody id="wireTbl"></tbody></table></div>
+  <div class="note"><b>Mains side.</b> The rear toggle cuts the 24 V line only, so the supply stays live while the IEC cord is plugged in. Unplug the cord before opening the box. A qualified person must verify fusing, protective earth, bonding of the aluminum bridge, insulation and separation before power-up.</div>
+</section>
+
+<section class="two" id="service">
+  <div><h2><span class="no">07</span>Assembly order</h2>
+    <ol class="steps">
+      <li>Dry-fit the bare prints. Slide the front panel through its full travel with the hood off.</li>
+      <li>Heat-set all 24 inserts and let them cool.</li>
+      <li>Bolt on the four legs, then mount the main board.</li>
+      <li>Fit the seven rear devices and drop the back plate into the chassis groove.</li>
+      <li>Route the lower wiring. Screw the supply to the bridge and the bridge to its towers.</li>
+      <li>Mount the UI board on the front panel, slide the panel up the hood and fit its four screws.</li>
+      <li>Connect both six-way links (section 06) while supporting the hood. Lower it straight down.</li>
+      <li>Start all eight hood screws by hand, then tighten.</li>
+    </ol></div>
+  <div><h2><span class="no">08</span>Opening the box</h2>
+    <ol class="steps">
+      <li>Unplug mains and USB, and let the supply discharge.</li>
+      <li>Remove the four rear and four side screws while supporting the back plate.</li>
+      <li>Lift the hood just enough to reach the two front links, and unplug them. Do not let the hood hang on the wires.</li>
+      <li>To reach the whole board, disconnect the supply wiring, undo the four bridge screws from above, and lift out the bridge with the supply.</li>
+      <li>To free the front panel, remove its four screws and slide it down the slope.</li>
+    </ol></div>
+</section>
+
+<section id="checks">
+  <h2><span class="no">09</span>Measure before final assembly</h2>
+  <div class="tbl"><table class="stack"><thead><tr><th>Item</th><th>Value used</th><th>How to check</th></tr></thead><tbody id="checkTbl"></tbody></table></div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="wiring.js"></script>
+<script src="page.js"></script>
+</body></html>
